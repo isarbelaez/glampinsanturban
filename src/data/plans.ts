@@ -205,10 +205,9 @@ export const plansData: Plan[] = [
     description: 'Hospédate en nuestro Glamping Luzuri.',
     details:
       'Cabaña con hermosa vista a la montaña y clima espectacular, perfecta para una noche mágica bajo las estrellas.',
-    features: ['wifi', 'desayuno', 'vista a la montaña'],
-    includes: ['Cabaña privada', 'Desayuno incluido', 'Acceso a zona de fogata'],
+    features: ['wifi', 'vista a la montaña'],
+    includes: ['Cabaña privada', 'Acceso a zona de fogata'],
     whatsapp: '17869097263',
-    // No pricingTable for now
   },
   {
     slug: 'Habitación-vibra-Santurban',
