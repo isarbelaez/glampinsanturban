@@ -1,0 +1,26 @@
+---
+import { Check, featureLabel, getFeatureIcon } from '../plans/featureIcons';
+import { cn } from '@/lib/utils';
+
+interface Props {
+  /** Feature keys or labels. Each gets its icon and a display label. */
+  items: string[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class={cn('flex flex-wrap gap-2', className)}>
+  {
+    items.map((item) => {
+      const Icon = getFeatureIcon(item) || Check;
+      return (
+        <li class="bg-muted text-foreground inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-sm font-medium">
+          <Icon size={16} class="text-link shrink-0" aria-hidden="true" />
+          {featureLabel(item)}
+        </li>
+      );
+    })
+  }
+</ul>

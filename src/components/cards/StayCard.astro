@@ -1,6 +1,7 @@
 ---
 import StayCarousel from './StayCarousel.astro';
 import NewBadge from '../ui/NewBadge.astro';
+import FactChips from '../ui/FactChips.astro';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -9,8 +10,8 @@ interface Props {
   alt: string;
   title: string;
   subtitle?: string;
-  /** One line of key facts, already joined. */
-  facts?: string;
+  /** Key facts shown as icon chips (feature keys or labels). */
+  facts?: string[];
   price: string;
   /** Small prefix over the price, e.g. "Desde". */
   priceLabel?: string;
@@ -71,7 +72,7 @@ const {
       }
     </div>
 
-    {facts && <p class="text-sm font-medium">{facts}</p>}
+    {facts && facts.length > 0 && <FactChips items={facts} />}
 
     <div class="mt-auto flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="leading-tight">

@@ -9,6 +9,7 @@ import Section from '../../components/layout/Section.astro';
 import SectionHeading from '../../components/ui/SectionHeading.astro';
 import LinkButton from '../../components/ui/LinkButton.astro';
 import NewBadge from '../../components/ui/NewBadge.astro';
+import FactChips from '../../components/ui/FactChips.astro';
 import { cabins, type Cabin } from '../../data/cabins';
 import { formatCop, getCabinPrice, getCabinStartingPrice, plansForCabin } from '../../lib/pricing';
 
@@ -60,13 +61,7 @@ const reserveHref = `${base}reservar/?cabana=${cabin.slug}`;
           <p class="text-muted-foreground mt-5 max-w-[60ch] text-base leading-relaxed md:text-lg">
             {cabin.description}
           </p>
-          <ul class="mt-6 flex flex-wrap gap-2">
-            {
-              cabin.highlights.map((item) => (
-                <li class="bg-muted rounded-sm px-3 py-1.5 text-sm">{item}</li>
-              ))
-            }
-          </ul>
+          <FactChips items={cabin.highlights} class="mt-6" />
           <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <LinkButton href={reserveHref} size="lg">Reservar</LinkButton>
             <p class="leading-tight">
