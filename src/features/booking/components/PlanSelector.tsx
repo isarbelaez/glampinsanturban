@@ -6,12 +6,16 @@ interface PlanSelectorProps {
   value: string;
   onChange: (value: string) => void;
   error?: boolean;
+  id?: string;
 }
 
-export function PlanSelector({ value, onChange, error }: PlanSelectorProps) {
+export function PlanSelector({ value, onChange, error, id }: PlanSelectorProps) {
   return (
     <div className="relative">
       <select
+        id={id}
+        aria-invalid={error || undefined}
+        aria-describedby={error && id ? `${id}-error` : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={`focus:border-primary/50 text-foreground w-full cursor-pointer appearance-none rounded-xl border ${

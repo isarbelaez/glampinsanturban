@@ -9,6 +9,7 @@ import { PlanSelector } from './components/PlanSelector';
 import { GuestCounter } from './components/GuestCounter';
 import { DatePickerWithRange } from './components/DatePickerWithRange';
 import { cn } from '@/lib/utils';
+import { estimateBooking, formatCop } from './estimate';
 
 import { fetchAndParseCalendar, type CalendarEvent } from '@/utils/calendar';
 
@@ -28,6 +29,8 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
     formState: { errors },
   } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
+    // Show errors only after the user leaves a field (or submits), not while typing.
+    mode: 'onTouched',
     defaultValues: {
       nombre: '',
       apellido: '',
@@ -39,6 +42,9 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
 
   const selectedPlanSlug = watch('plan');
   const selectedPlan = plansData.find((p) => p.slug === selectedPlanSlug);
+  const guests = watch('personas');
+  const dateRange = watch('dateRange');
+  const estimate = estimateBooking(selectedPlan, Number(guests) || 1, dateRange);
 
   useEffect(() => {
     async function loadAvailability() {
@@ -66,7 +72,10 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
 *Plan:* ${planName}
 *Personas:* ${data.personas}
 *Llegada:* ${data.dateRange.from.toLocaleDateString()}
-*Salida:* ${data.dateRange.to.toLocaleDateString()}`;
+*Salida:* ${data.dateRange.to.toLocaleDateString()}${
+      estimate ? `
+*Estimado:* ${formatCop(estimate.total)} (${estimate.nights} noche(s))` : ''
+    }`;
 
     // Using api.whatsapp.com/send which is more reliable across mobile browsers and webviews
     const url = `https://api.whatsapp.com/send?phone=17869097263&text=${encodeURIComponent(message)}`;
@@ -152,7 +161,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
           <div className="bg-card rounded-3xl border border-black/5 p-6 shadow-xl md:p-10">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <BookingFormField label="Nombre" error={errors.nombre?.message}>
+                <BookingFormField label="Nombre" htmlFor="booking-nombre" error={errors.nombre?.message}>
                   <User
                     className="text-foreground/40 absolute top-1/2 left-4 -translate-y-1/2"
                     size={18}
@@ -163,6 +172,10 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
                     render={({ field }) => (
                       <input
                         {...field}
+                        id="booking-nombre"
+                        autoComplete="given-name"
+                        aria-invalid={!!errors.nombre}
+                        aria-describedby={errors.nombre ? 'booking-nombre-error' : undefined}
                         placeholder="Tu nombre"
                         className={cn(
                           'focus:border-primary/50 text-foreground placeholder:text-foreground/30 h-12 w-full rounded-xl border border-black/10 bg-white/50 py-3 pr-4 pl-12 transition-colors focus:outline-none',
@@ -173,7 +186,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
                   />
                 </BookingFormField>
 
-                <BookingFormField label="Apellido" error={errors.apellido?.message}>
+                <BookingFormField label="Apellido" htmlFor="booking-apellido" error={errors.apellido?.message}>
                   <User
                     className="text-foreground/40 absolute top-1/2 left-4 -translate-y-1/2"
                     size={18}
@@ -184,6 +197,10 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
                     render={({ field }) => (
                       <input
                         {...field}
+                        id="booking-apellido"
+                        autoComplete="family-name"
+                        aria-invalid={!!errors.apellido}
+                        aria-describedby={errors.apellido ? 'booking-apellido-error' : undefined}
                         placeholder="Tu apellido"
                         className={cn(
                           'focus:border-primary/50 text-foreground placeholder:text-foreground/30 h-12 w-full rounded-xl border border-black/10 bg-white/50 py-3 pr-4 pl-12 transition-colors focus:outline-none',
@@ -196,12 +213,13 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
               </div>
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <BookingFormField label="Plan Deseado" error={errors.plan?.message}>
+                <BookingFormField label="Plan Deseado" htmlFor="booking-plan" error={errors.plan?.message}>
                   <Controller
                     name="plan"
                     control={control}
                     render={({ field }) => (
                       <PlanSelector
+                        id="booking-plan"
                         value={field.value}
                         onChange={field.onChange}
                         error={!!errors.plan}
@@ -210,12 +228,13 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
                   />
                 </BookingFormField>
 
-                <BookingFormField label="Personas" error={errors.personas?.message}>
+                <BookingFormField label="Personas" htmlFor="booking-personas" error={errors.personas?.message}>
                   <Controller
                     name="personas"
                     control={control}
                     render={({ field }) => (
                       <GuestCounter
+                        id="booking-personas"
                         value={field.value}
                         onChange={field.onChange}
                         error={!!errors.personas}
@@ -227,6 +246,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
 
               <BookingFormField
                 label="Rango de Fechas (Llegada - Salida)"
+                htmlFor="date"
                 error={
                   errors.dateRange?.root?.message ||
                   (errors.dateRange as { message?: string })?.message
@@ -245,10 +265,32 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
                 />
               </BookingFormField>
 
+              {estimate && (
+                <div
+                  aria-live="polite"
+                  className="border-primary/20 bg-primary/5 rounded-xl border p-4 text-sm"
+                >
+                  <p className="text-foreground/80 flex justify-between">
+                    <span>
+                      {estimate.nights} noche(s) x {formatCop(estimate.perNight)}
+                    </span>
+                    <span className="text-foreground font-bold">{formatCop(estimate.total)}</span>
+                  </p>
+                  <p className="text-foreground/60 mt-1 flex justify-between text-xs">
+                    <span>Anticipo del 50% para reservar</span>
+                    <span>{formatCop(estimate.deposit)}</span>
+                  </p>
+                  <p className="text-foreground/50 mt-2 text-xs">
+                    Valor estimado, sujeto a confirmación por WhatsApp.
+                  </p>
+                </div>
+              )}
+
               <div className="pt-6">
                 <button
                   type="submit"
                   disabled={isSubmitting}
+                  aria-busy={isSubmitting}
                   className="bg-primary hover:bg-primary/90 shadow-primary/20 hover:shadow-primary/40 flex w-full items-center justify-center rounded-xl py-4 font-bold tracking-[0.2em] text-white uppercase shadow-lg transition-all active:scale-[0.98] disabled:opacity-70"
                 >
                   {isSubmitting ? 'Procesando...' : 'Solicitar Reserva'}

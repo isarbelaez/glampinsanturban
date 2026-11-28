@@ -5,14 +5,19 @@ interface GuestCounterProps {
   value: number;
   onChange: (value: number) => void;
   error?: boolean;
+  id?: string;
 }
 
-export function GuestCounter({ value, onChange, error }: GuestCounterProps) {
+export function GuestCounter({ value, onChange, error, id }: GuestCounterProps) {
   return (
     <div className="relative">
       <Users className="text-foreground/40 absolute top-1/2 left-4 -translate-y-1/2" size={18} />
       <input
+        id={id}
         type="number"
+        inputMode="numeric"
+        aria-invalid={error || undefined}
+        aria-describedby={error && id ? `${id}-error` : undefined}
         value={value}
         onChange={(e) => onChange(parseInt(e.target.value) || 0)}
         min="1"

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
 
 interface Props {
   title?: string;
@@ -15,6 +16,21 @@ const {
   canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://siteisabella.vercel.app'),
 } = Astro.props;
 
+const siteUrl = Astro.site || new URL('https://siteisabella.vercel.app');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LodgingBusiness',
+  name: 'Glamping Santurbán',
+  description,
+  url: siteUrl.href,
+  image: new URL(image, siteUrl).href,
+  telephone: '+17869097263',
+  sameAs: [
+    'https://www.facebook.com/profile.php?id=100063774896366',
+    'https://www.instagram.com/glampingsanturban/',
+  ],
+};
+
 const siteTitle = title === 'Glamping Santurbán' ? title : `${title} | Glamping Santurbán`;
 ---
 
@@ -23,6 +39,8 @@ const siteTitle = title === 'Glamping Santurbán' ? title : `${title} | Glamping
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a1224" />
+    <meta name="color-scheme" content="light" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/images/logo.png" />
@@ -43,6 +61,8 @@ const siteTitle = title === 'Glamping Santurbán' ? title : `${title} | Glamping
 
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content="Glamping Santurbán" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={siteTitle} />
     <meta property="og:description" content={description} />
@@ -59,8 +79,30 @@ const siteTitle = title === 'Glamping Santurbán' ? title : `${title} | Glamping
       name="twitter:image"
       content={new URL(image, Astro.site || 'https://siteisabella.vercel.app')}
     />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="bg-background text-foreground selection:bg-primary antialiased selection:text-white">
+    <a
+      href="#main-content"
+      class="bg-primary sr-only z-[100] rounded-full px-5 py-3 text-xs font-bold tracking-widest text-white uppercase focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+    >
+      Saltar al contenido
+    </a>
     <slot />
+    <WhatsAppButton />
   </body>
 </html>
+
+<script>
+  // Stop autoplaying background videos when the user prefers reduced motion.
+  const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const sync = (reduce: boolean) => {
+    if (!reduce) return;
+    document.querySelectorAll<HTMLVideoElement>('video[autoplay]').forEach((video) => {
+      video.removeAttribute('autoplay');
+      video.pause();
+    });
+  };
+  sync(query.matches);
+  query.addEventListener('change', (event) => sync(event.matches));
+</script>

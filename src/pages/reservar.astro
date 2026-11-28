@@ -10,7 +10,7 @@ import BookingIsland from '../components/booking/BookingIsland.astro';
 
 <Layout title="Reservar">
   <Navbar />
-  <main>
+  <main id="main-content">
     {/* 1. Formulario de Reserva */}
     <BookingIsland server:defer>
       <div slot="fallback" class="bg-background relative py-40">

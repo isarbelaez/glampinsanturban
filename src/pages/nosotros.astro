@@ -9,7 +9,7 @@ const { TreePine, Home, Users, Heart } = pkg;
 
 <Layout title="Nosotros">
   <Navbar />
-  <main class="bg-background text-foreground min-h-screen pt-32 pb-20">
+  <main id="main-content" class="bg-background text-foreground min-h-screen pt-32 pb-20">
     <div class="container mx-auto px-4 md:px-6">
       <div class="mx-auto flex max-w-6xl flex-col items-center gap-12 md:flex-row md:gap-20">
         <div class="animate-fade-in-up flex-1">
@@ -84,6 +84,10 @@ const { TreePine, Home, Users, Heart } = pkg;
             <img
               src={asset('/images/cabaña.webp')}
               alt="Ilustración de cabaña Glamping"
+              width="1200"
+              height="900"
+              loading="lazy"
+              decoding="async"
               class="h-full w-full object-cover grayscale-[20%] transition-transform duration-1000 hover:scale-105"
             />
             <div

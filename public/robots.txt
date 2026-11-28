@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://siteisabella.vercel.app/sitemap-index.xml

@@ -288,3 +288,53 @@
     opacity: 0;
   }
 }
+
+/* ─── Cross-document view transitions (progressive enhancement) ─── */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: 250ms ease-in both vt-fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 350ms ease-out both vt-fade-in;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ─── Modal dialogs: keep the page behind from scrolling, style the backdrop ─── */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(4px);
+}
+
+/* ─── Respect reduced motion for decorative animations ─── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
