@@ -5,12 +5,12 @@ import { cabins } from '../data/cabins';
 const base = import.meta.env.BASE_URL;
 const heroImage = asset('/images/adelante.webp');
 const field =
-  'h-12 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring';
+  'h-12 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring';
 const label = 'mb-1.5 block text-xs font-medium text-muted-foreground';
 ---
 
 <section class="relative">
-  <div class="relative flex min-h-[100dvh] items-end overflow-hidden bg-secondary">
+  <div class="bg-secondary relative flex min-h-[100dvh] items-end overflow-hidden">
     <img
       src={heroImage}
       alt="Glamping en el páramo de Santurbán al atardecer"
@@ -21,14 +21,14 @@ const label = 'mb-1.5 block text-xs font-medium text-muted-foreground';
       decoding="async"
     />
     <div
-      class="absolute inset-0 bg-linear-to-t from-secondary/85 via-secondary/30 to-secondary/10"
+      class="from-secondary/85 via-secondary/30 to-secondary/10 absolute inset-0 bg-linear-to-t"
       aria-hidden="true"
     >
     </div>
 
     <div class="relative container mx-auto px-5 pt-32 pb-40 md:px-8 md:pb-48">
       <h1
-        class="font-display max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-white md:text-6xl lg:text-7xl"
+        class="font-display max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-white md:text-6xl"
       >
         Escapa a la naturaleza sin perder el confort
       </h1>
@@ -43,7 +43,7 @@ const label = 'mb-1.5 block text-xs font-medium text-muted-foreground';
       action={`${base}reservar/`}
       method="get"
       aria-label="Buscar disponibilidad"
-      class="bg-card grid grid-cols-2 items-end gap-4 rounded-lg border border-border p-5 shadow-[0_24px_60px_-24px_oklch(0.216_0.038_257/0.35)] md:p-6 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]"
+      class="bg-card border-border grid grid-cols-2 items-end gap-4 rounded-lg border p-5 shadow-lg md:p-6 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]"
     >
       <div class="col-span-2 lg:col-span-1">
         <label for="hero-cabana" class={label}>Cabaña</label>
@@ -62,7 +62,15 @@ const label = 'mb-1.5 block text-xs font-medium text-muted-foreground';
       </div>
       <div>
         <label for="hero-personas" class={label}>Personas</label>
-        <input id="hero-personas" name="personas" type="number" min="1" max="10" value="2" class={field} />
+        <input
+          id="hero-personas"
+          name="personas"
+          type="number"
+          min="1"
+          max="10"
+          value="2"
+          class={field}
+        />
       </div>
       <button
         type="submit"
