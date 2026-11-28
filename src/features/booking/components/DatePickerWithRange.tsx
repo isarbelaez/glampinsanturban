@@ -43,6 +43,16 @@ export function DatePickerWithRange({
   errorId,
   invalid,
 }: DatePickerWithRangeProps) {
+  // Two months side by side on desktop keep the calendar short; one month on phones.
+  const [wide, setWide] = React.useState(false);
+  React.useEffect(() => {
+    const query = window.matchMedia('(min-width: 768px)');
+    const sync = () => setWide(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+
   return (
     <div
       id="booking-fechas"
@@ -69,7 +79,8 @@ export function DatePickerWithRange({
             }
             onChange?.(range);
           }}
-          numberOfMonths={1}
+          numberOfMonths={wide ? 2 : 1}
+          className="md:[--cell-size:2.25rem]"
           locale={es}
           modifiers={{ booked: (date) => isDateBooked(date, bookedEvents) }}
           disabled={(date) => date < startOfToday() || isDateBooked(date, bookedEvents)}

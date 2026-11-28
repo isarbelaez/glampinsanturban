@@ -2,6 +2,9 @@
 import { MapComponent } from '../shared/MapComponent.tsx';
 import Section from '../layout/Section.astro';
 import LinkButton from '../ui/LinkButton.astro';
+import { siGooglemaps, siWaze } from 'simple-icons';
+
+const navButton = 'bg-white text-secondary hover:bg-white/90 gap-2.5';
 ---
 
 <Section id="como-llegar" tone="ink">
@@ -13,7 +16,9 @@ import LinkButton from '../ui/LinkButton.astro';
       >
         A solo 1:30 horas de Bucaramanga
       </h2>
-      <p class="text-secondary-foreground/80 mt-4 max-w-[46ch] text-base leading-relaxed md:text-lg">
+      <p
+        class="text-secondary-foreground/80 mt-4 max-w-[46ch] text-base leading-relaxed md:text-lg"
+      >
         Desconéctate en medio de la naturaleza sin ir lejos. Sigue la ruta disfrutando de los
         hermosos paisajes de la región hasta llegar al corazón del páramo de Santurbán.
       </p>
@@ -32,17 +37,24 @@ import LinkButton from '../ui/LinkButton.astro';
       <div class="mt-8 flex flex-wrap gap-3">
         <LinkButton
           href="https://www.google.com/maps/dir/?api=1&destination=7.2191149%2C-72.8506305"
+          class={navButton}
           target="_blank"
           rel="noopener noreferrer"
         >
+          <svg viewBox="0 0 24 24" class="size-5" fill={`#${siGooglemaps.hex}`} aria-hidden="true">
+            <path d={siGooglemaps.path}></path>
+          </svg>
           Google Maps
         </LinkButton>
         <LinkButton
           href="https://waze.com/ul/hd3k1n4py3"
-          variant="outline-light"
+          class={navButton}
           target="_blank"
           rel="noopener noreferrer"
         >
+          <svg viewBox="0 0 24 24" class="size-5" fill={`#${siWaze.hex}`} aria-hidden="true">
+            <path d={siWaze.path}></path>
+          </svg>
           Abrir en Waze
         </LinkButton>
       </div>

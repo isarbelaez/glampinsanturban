@@ -35,7 +35,9 @@ const experiences = [
 ];
 
 export function CinematicExperiences() {
-  const [muted, setMuted] = useState(true);
+  const [soundOn, setSoundOn] = useState(false);
+  // Only the video under the pointer (or with keyboard focus) is audible, and only if sound is on.
+  const [activeId, setActiveId] = useState<string | null>(null);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
 
   useEffect(() => {
@@ -54,21 +56,27 @@ export function CinematicExperiences() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    videoRefs.current.forEach((video, index) => {
+      if (video) video.muted = !(soundOn && activeId === experiences[index].id);
+    });
+  }, [soundOn, activeId]);
+
   return (
     <div data-reveal-group>
       <div className="mb-6 flex justify-end" data-reveal>
         <button
           type="button"
-          onClick={() => setMuted((value) => !value)}
-          aria-pressed={!muted}
+          onClick={() => setSoundOn((value) => !value)}
+          aria-pressed={soundOn}
           className="bg-muted text-foreground hover:bg-border focus-visible:outline-ring inline-flex h-11 items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          {muted ? (
+          {!soundOn ? (
             <VolumeX size={20} aria-hidden="true" />
           ) : (
             <Volume2 size={20} aria-hidden="true" />
           )}
-          {muted ? 'Activar sonido' : 'Silenciar'}
+          {!soundOn ? 'Activar sonido' : 'Silenciar'}
         </button>
       </div>
 
@@ -77,7 +85,13 @@ export function CinematicExperiences() {
           <li
             key={exp.id}
             data-reveal
-            className={`bg-secondary relative aspect-[4/3] overflow-hidden rounded-lg md:aspect-auto md:h-96 ${exp.layout}`}
+            tabIndex={0}
+            onMouseEnter={() => setActiveId(exp.id)}
+            onMouseLeave={() => setActiveId(null)}
+            onFocus={() => setActiveId(exp.id)}
+            onBlur={() => setActiveId(null)}
+            onPointerDown={() => setActiveId(exp.id)}
+            className={`bg-secondary focus-visible:outline-ring relative aspect-[4/3] overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 md:aspect-auto md:h-96 ${exp.layout}`}
           >
             <video
               ref={(el) => {
@@ -85,7 +99,7 @@ export function CinematicExperiences() {
               }}
               src={`${asset(exp.video)}#t=0.1`}
               aria-label={exp.title}
-              muted={muted}
+              muted
               loop
               playsInline
               preload="metadata"

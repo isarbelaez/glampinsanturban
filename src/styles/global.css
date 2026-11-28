@@ -326,3 +326,12 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* Photos use the normal cursor everywhere, including inside the PhotoSwipe lightbox. */
+.pswp,
+.pswp__img,
+.pswp__item,
+.pswp--zoom-allowed .pswp__img,
+.pswp--zoomed-in .pswp__img {
+  cursor: default !important;
+}

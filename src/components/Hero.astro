@@ -26,7 +26,11 @@ const label = 'mb-1.5 block text-xs font-medium text-muted-foreground';
     >
     </div>
 
-    <div class="from-secondary/70 absolute inset-x-0 top-0 h-40 bg-linear-to-b to-transparent" aria-hidden="true"></div>
+    <div
+      class="from-secondary/70 absolute inset-x-0 top-0 h-40 bg-linear-to-b to-transparent"
+      aria-hidden="true"
+    >
+    </div>
 
     <div class="relative container mx-auto px-5 pt-32 pb-40 md:px-8 md:pb-48">
       <h1
@@ -40,46 +44,48 @@ const label = 'mb-1.5 block text-xs font-medium text-muted-foreground';
     </div>
   </div>
 
-  <div class="relative z-10 container mx-auto -mt-24 mb-16 px-5 md:-mt-20 md:mb-24 md:px-8">
-    <form
-      action={`${base}reservar/`}
-      method="get"
-      aria-label="Buscar disponibilidad"
-      class="bg-card border-border grid grid-cols-2 items-end gap-4 rounded-lg border p-5 shadow-lg md:p-6 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]"
-    >
-      <div class="col-span-2 lg:col-span-1">
-        <label for="hero-cabana" class={label}>Cabaña</label>
-        <select id="hero-cabana" name="cabana" class={field}>
-          <option value="">Cualquiera</option>
-          {cabins.map((cabin) => <option value={cabin.slug}>{cabin.name}</option>)}
-        </select>
-      </div>
-      <div>
-        <label for="hero-llegada" class={label}>Llegada</label>
-        <input id="hero-llegada" name="llegada" type="date" class={field} />
-      </div>
-      <div>
-        <label for="hero-salida" class={label}>Salida</label>
-        <input id="hero-salida" name="salida" type="date" class={field} />
-      </div>
-      <div>
-        <label for="hero-personas" class={label}>Personas</label>
-        <input
-          id="hero-personas"
-          name="personas"
-          type="number"
-          min="1"
-          max="10"
-          value="2"
-          class={field}
-        />
-      </div>
-      <button
-        type="submit"
-        class="bg-primary text-primary-foreground hover:bg-primary/85 col-span-2 h-12 rounded-md px-7 text-sm font-semibold whitespace-nowrap transition-colors lg:col-span-1"
+  <div class="bg-secondary flow-root">
+    <div class="relative z-10 container mx-auto -mt-24 px-5 md:-mt-20 md:px-8">
+      <form
+        action={`${base}reservar/`}
+        method="get"
+        aria-label="Buscar disponibilidad"
+        class="bg-card border-border grid grid-cols-2 items-end gap-4 rounded-lg border p-5 shadow-lg md:p-6 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]"
       >
-        Ver disponibilidad
-      </button>
-    </form>
+        <div class="col-span-2 lg:col-span-1">
+          <label for="hero-cabana" class={label}>Cabaña</label>
+          <select id="hero-cabana" name="cabana" class={field}>
+            <option value="">Cualquiera</option>
+            {cabins.map((cabin) => <option value={cabin.slug}>{cabin.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="hero-llegada" class={label}>Llegada</label>
+          <input id="hero-llegada" name="llegada" type="date" class={field} />
+        </div>
+        <div>
+          <label for="hero-salida" class={label}>Salida</label>
+          <input id="hero-salida" name="salida" type="date" class={field} />
+        </div>
+        <div>
+          <label for="hero-personas" class={label}>Personas</label>
+          <input
+            id="hero-personas"
+            name="personas"
+            type="number"
+            min="1"
+            max="10"
+            value="2"
+            class={field}
+          />
+        </div>
+        <button
+          type="submit"
+          class="bg-primary text-primary-foreground hover:bg-primary/85 col-span-2 h-12 rounded-md px-7 text-sm font-semibold whitespace-nowrap transition-colors lg:col-span-1"
+        >
+          Ver disponibilidad
+        </button>
+      </form>
+    </div>
   </div>
 </section>
