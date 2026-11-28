@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { hasCabinPricing } from '@/lib/pricing';
 
-export const bookingSchema = z.object({
+const baseSchema = z.object({
   nombre: z
     .string()
     .min(2, 'El nombre debe tener al menos 2 caracteres')
@@ -9,6 +10,7 @@ export const bookingSchema = z.object({
     .string()
     .min(2, 'El apellido debe tener al menos 2 caracteres')
     .max(50, 'Máximo 50 caracteres'),
+  cabana: z.string().optional(),
   plan: z.string().min(1, 'Por favor selecciona un plan'),
   personas: z
     .number({ message: 'Ingresa un número válido' })
@@ -23,6 +25,12 @@ export const bookingSchema = z.object({
     .refine((range) => range.to > range.from, {
       message: 'La salida debe ser posterior a la llegada',
     }),
+});
+
+export const bookingSchema = baseSchema.superRefine((data, ctx) => {
+  if (hasCabinPricing(data.plan) && !data.cabana) {
+    ctx.addIssue({ code: 'custom', path: ['cabana'], message: 'Selecciona una cabaña' });
+  }
 });
 
 export type BookingFormValues = z.infer<typeof bookingSchema>;

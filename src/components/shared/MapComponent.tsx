@@ -1,151 +1,85 @@
-import { Map, MapMarker, MarkerContent, MarkerPopup } from '@/components/ui/map';
+import { Map, MapMarker, MarkerContent, useMap } from '@/components/ui/map';
 import { AnimatedRouteLayer } from '@/components/map/AnimatedRouteLayer';
 import { useInViewAnimation } from '@/hooks/useInViewAnimation';
 import { GLAMPING_COORDS, BUCARAMANGA_COORDS } from '@/lib/route';
 import { cn } from '@/lib/utils';
 import { useEffect } from 'react';
-import { useMap } from '@/components/ui/map';
-import maplibrePkg from 'maplibre-gl';
-const { AttributionControl } = maplibrePkg;
-import { MapDebug } from './MapDebug';
 
-function AttributionRelocator() {
+/** Keeps origin and destination framed at any container size. */
+function FitRoute() {
   const { map, isLoaded } = useMap();
 
   useEffect(() => {
     if (!map || !isLoaded) return;
 
-    // Remover el AttributionControl por defecto (siempre está en _controls)
-    const internalMap = map as unknown as { _controls: unknown[] };
-    const controls = internalMap._controls ?? [];
-    const existing = controls.find((c) => c instanceof AttributionControl);
-    if (existing) map.removeControl(existing as maplibrePkg.IControl);
+    const fit = () =>
+      map.fitBounds([BUCARAMANGA_COORDS, GLAMPING_COORDS], {
+        padding: { top: 56, bottom: 56, left: 56, right: 56 },
+        bearing: 0,
+        pitch: 0,
+        duration: 0,
+        maxZoom: 11,
+      });
 
-    // Agregar el control en la posición correcta (top-left)
-    const attribution = new AttributionControl({ compact: true });
-    map.addControl(attribution, 'top-left');
-
+    fit();
+    map.on('resize', fit);
     return () => {
-      map.removeControl(attribution);
+      map.off('resize', fit);
     };
   }, [map, isLoaded]);
 
   return null;
 }
 
-function MapAdjuster() {
-  const { map, isLoaded } = useMap();
-
-  useEffect(() => {
-    if (!map || !isLoaded) return;
-
-    const updateLayout = () => {
-      const isDesktop = window.innerWidth >= 768;
-
-      if (!isDesktop) {
-        // En mobile: deshabilitar interacción
-        map.dragPan.disable();
-        map.scrollZoom.disable();
-        map.touchZoomRotate.disable();
-        map.doubleClickZoom.disable();
-
-        // jumpTo replica la vista EXACTAMENTE como se capturó en MapDebug
-        map.jumpTo({
-          center: [-72.910102, 7.395156],
-          zoom: 9.5,
-          bearing: 14.39,
-          pitch: 0,
-        });
-      } else {
-        // En desktop: permitir interacción
-        map.dragPan.enable();
-        map.scrollZoom.enable();
-        map.touchZoomRotate.enable();
-        map.doubleClickZoom.enable();
-
-        // jumpTo replica la vista EXACTAMENTE como se capturó en MapDebug
-        map.jumpTo({
-          center: [-72.971587, 7.173451],
-          zoom: 10.43,
-          bearing: 14.94,
-          pitch: 0,
-          padding: { left: 550, right: 0, top: 0, bottom: 0 },
-        });
-      }
-    };
-
-    updateLayout();
-    window.addEventListener('resize', updateLayout);
-    return () => window.removeEventListener('resize', updateLayout);
-  }, [map, isLoaded]);
-
-  return null;
+function MarkerLabel({ children, side }: { children: string; side: 'right' | 'left' }) {
+  return (
+    <span
+      className={cn(
+        'bg-card text-foreground border-border pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap shadow-sm',
+        side === 'right' ? 'left-full ml-2' : 'right-full mr-2'
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 export function MapComponent({ className }: { className?: string }) {
   const { ref, hasTriggered } = useInViewAnimation(0.3);
 
   return (
-    <div ref={ref} className={cn('h-full w-full brightness-110 contrast-75 grayscale', className)}>
+    <div ref={ref} className={cn('h-full w-full', className)}>
       <Map
-        center={[-72.971587, 7.173451]}
-        zoom={10.43}
-        pitch={0}
-        bearing={14.94}
-        minZoom={8.0}
+        center={[(BUCARAMANGA_COORDS[0] + GLAMPING_COORDS[0]) / 2, 7.17]}
+        zoom={10}
+        minZoom={8}
         maxZoom={12}
         maxBounds={[
           [-74.5, 5.5],
           [-71.5, 8.5],
         ]}
+        cooperativeGestures
         className="h-full w-full"
       >
-        <AttributionRelocator />
-        <MapDebug />
-        <MapAdjuster />
+        <FitRoute />
         <AnimatedRouteLayer animate={hasTriggered} />
 
-        {/* Marker origin: Bucaramanga */}
         <MapMarker longitude={BUCARAMANGA_COORDS[0]} latitude={BUCARAMANGA_COORDS[1]}>
           <MarkerContent>
-            <div className="map-marker-origin">
-              <span className="map-marker-origin-dot" />
+            <div className="relative">
+              <span className="border-card bg-secondary block size-3.5 rounded-full border-2 shadow-sm" />
+              <MarkerLabel side="right">Bucaramanga</MarkerLabel>
             </div>
           </MarkerContent>
         </MapMarker>
 
-        {/* Marker destination: Glamping */}
         <MapMarker longitude={GLAMPING_COORDS[0]} latitude={GLAMPING_COORDS[1]}>
           <MarkerContent>
-            <div className="map-marker-glamping">
-              <span className="map-marker-pulse" />
-              <span className="map-marker-glamping-dot" />
+            <div className="relative">
+              <span className="border-card bg-primary block size-5 rounded-full border-[3px] shadow-md" />
+              <MarkerLabel side="left">Glamping Santurbán</MarkerLabel>
             </div>
           </MarkerContent>
-          <MarkerPopup anchor="left" offset={20} className="glamping-popup">
-            <div className="glamping-popup-content bg-background/95 border-border">
-              <h4 className="text-foreground">Glamping Santurbán</h4>
-              <p className="text-muted-foreground">Tu refugio en el páramo</p>
-              <div className="glamping-popup-actions">
-                <a
-                  href="https://www.google.com/maps/dir/?api=1&destination=7.2191149%2C-72.8506305&utm_source=chatgpt.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-primary/10 text-primary hover:bg-primary/20"
-                >
-                  Google Maps
-                </a>
-                <a
-                  href={`https://waze.com/ul?ll=${GLAMPING_COORDS[1]},${GLAMPING_COORDS[0]}&navigate=yes`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-accent/10 text-accent-foreground hover:bg-accent/20"
-                >
-                  Waze
-                </a>
-              </div>
-            </div>
-          </MarkerPopup>
         </MapMarker>
       </Map>
     </div>

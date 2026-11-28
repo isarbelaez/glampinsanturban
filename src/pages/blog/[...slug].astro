@@ -1,9 +1,10 @@
 ---
-import { Badge } from '@/components/ui/badge';
 import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import Section from '../../components/layout/Section.astro';
+import LinkButton from '../../components/ui/LinkButton.astro';
 import { getCollection, render } from 'astro:content';
-import { Button } from '@/components/ui/button';
-import { ArrowLeftIcon } from 'lucide-react';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -15,55 +16,52 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
-  <main id="main-content" class="mx-auto max-w-3xl px-4 py-16">
-    <article>
-      <!-- Header del post -->
-      <header class="mb-10">
-        <a href="/blog/">
-          <Button variant="ghost">
-            <ArrowLeftIcon />
-            Volver al blog
-          </Button>
-        </a>
-
-        <h1 class="text-4xl leading-tight font-bold tracking-tight">
-          {post.data.title}
-        </h1>
+  <Navbar />
+  <main id="main-content">
+    <Section className="pt-32 md:pt-40">
+      <article class="mx-auto max-w-3xl">
+        <header class="mb-10">
+          <LinkButton href={`${base}blog/`} variant="outline" class="mb-8">Volver al blog</LinkButton>
+          <h1
+            class="font-display text-4xl leading-[1.1] font-semibold tracking-tight text-balance md:text-6xl"
+          >
+            {post.data.title}
+          </h1>
+          <p class="text-muted-foreground mt-4 text-sm">
+            <time datetime={post.data.pubDate.toISOString()}>
+              {
+                post.data.pubDate.toLocaleDateString('es-CO', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })
+              }
+            </time>
+            <span aria-hidden="true"> · </span>
+            <span>Por {post.data.author}</span>
+          </p>
+          {
+            post.data.tags.length > 0 && (
+              <ul class="mt-4 flex flex-wrap gap-2">
+                {post.data.tags.map((tag) => (
+                  <li class="bg-muted text-foreground rounded-sm px-2.5 py-1 text-sm">#{tag}</li>
+                ))}
+              </ul>
+            )
+          }
+        </header>
 
         <div
-          class="mt-4 flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400"
+          class="prose prose-lg prose-headings:font-display prose-headings:tracking-tight max-w-none [--tw-prose-body:var(--foreground)] [--tw-prose-bold:var(--foreground)] [--tw-prose-bullets:var(--muted-foreground)] [--tw-prose-captions:var(--muted-foreground)] [--tw-prose-code:var(--foreground)] [--tw-prose-counters:var(--muted-foreground)] [--tw-prose-headings:var(--foreground)] [--tw-prose-hr:var(--border)] [--tw-prose-lead:var(--muted-foreground)] [--tw-prose-links:var(--link)] [--tw-prose-pre-bg:var(--secondary)] [--tw-prose-pre-code:var(--secondary-foreground)] [--tw-prose-quote-borders:var(--border)] [--tw-prose-quotes:var(--foreground)] [--tw-prose-td-borders:var(--border)] [--tw-prose-th-borders:var(--border)]"
         >
-          <time datetime={post.data.pubDate.toISOString()}>
-            {
-              post.data.pubDate.toLocaleDateString('es-ES', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })
-            }
-          </time>
-          <span>·</span>
-          <span>Por {post.data.author}</span>
+          <Content />
         </div>
-
-        {
-          post.data.tags.length > 0 && (
-            <div class="mt-4 flex flex-wrap gap-2">
-              {post.data.tags.map((tag) => (
-                <Badge>#{tag}</Badge>
-              ))}
-            </div>
-          )
-        }
-      </header>
-
-      <!-- Contenido MDX -->
-      <div class="prose prose-gray dark:prose-invert max-w-none">
-        <Content />
-      </div>
-    </article>
+      </article>
+    </Section>
   </main>
+  <Footer />
 </Layout>

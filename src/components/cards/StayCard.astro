@@ -1,0 +1,95 @@
+---
+import StayCarousel from './StayCarousel.astro';
+import NewBadge from '../ui/NewBadge.astro';
+import { cn } from '@/lib/utils';
+
+interface Props {
+  images: string[];
+  /** Photo alt text (first photo). */
+  alt: string;
+  title: string;
+  subtitle?: string;
+  /** One line of key facts, already joined. */
+  facts?: string;
+  price: string;
+  /** Small prefix over the price, e.g. "Desde". */
+  priceLabel?: string;
+  unit?: string;
+  /** Secondary muted line under the price. */
+  priceNote?: string;
+  /** Reassurance line in success color. */
+  reassurance?: string;
+  href: string;
+  cta?: string;
+  ctaLabel?: string;
+  transitionName?: string;
+  /** Show the small "Nueva" badge next to the title. */
+  isNew?: boolean;
+  aspect?: string;
+  class?: string;
+}
+
+const {
+  images,
+  alt,
+  title,
+  subtitle,
+  facts,
+  price,
+  priceLabel,
+  unit = 'por noche',
+  priceNote,
+  reassurance,
+  href,
+  cta = 'Ver detalles',
+  ctaLabel,
+  transitionName,
+  isNew,
+  aspect,
+  class: className,
+} = Astro.props;
+---
+
+<article
+  class={cn(
+    'bg-card text-card-foreground flex h-full flex-col gap-5 rounded-lg p-3 shadow-md',
+    className
+  )}
+>
+  <StayCarousel images={images} alt={alt} transitionName={transitionName} aspect={aspect} />
+
+  <div class="flex flex-1 flex-col gap-4 px-3 pb-3">
+    <div>
+      <h3 class="font-display text-2xl font-semibold tracking-tight text-balance">
+        {title}
+        {isNew && <NewBadge class="ml-2" />}
+      </h3>
+      {
+        subtitle && (
+          <p class="text-muted-foreground mt-1 line-clamp-2 text-base leading-snug">{subtitle}</p>
+        )
+      }
+    </div>
+
+    {facts && <p class="text-sm font-medium">{facts}</p>}
+
+    <div class="mt-auto flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="leading-tight">
+        {priceLabel && <p class="text-muted-foreground text-sm">{priceLabel}</p>}
+        <p class="flex flex-wrap items-baseline gap-x-1.5">
+          <span class="font-display text-3xl font-semibold tabular-nums">{price}</span>
+          <span class="text-muted-foreground text-sm">{unit}</span>
+        </p>
+        {priceNote && <p class="text-muted-foreground mt-1 text-sm">{priceNote}</p>}
+        {reassurance && <p class="text-success mt-1 text-sm font-medium">{reassurance}</p>}
+      </div>
+      <a
+        href={href}
+        aria-label={ctaLabel}
+        class="bg-secondary text-secondary-foreground hover:bg-secondary/85 focus-visible:outline-ring inline-flex h-11 w-full shrink-0 items-center justify-center rounded-md px-6 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
+      >
+        {cta}
+      </a>
+    </div>
+  </div>
+</article>

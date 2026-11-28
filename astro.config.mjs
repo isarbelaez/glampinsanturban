@@ -21,6 +21,11 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    // Pre-bundle libraries that are only imported dynamically so the dev server does not
+    // re-optimize (504 Outdated Optimize Dep) the first time a lightbox or carousel loads.
+    optimizeDeps: {
+      include: ['photoswipe', 'photoswipe/lightbox', 'embla-carousel', 'motion'],
+    },
   },
 
   adapter: vercel(),

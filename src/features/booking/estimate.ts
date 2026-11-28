@@ -1,13 +1,7 @@
 import { differenceInCalendarDays } from 'date-fns';
 import type { Plan } from '@/data/plans';
-
-/** Parses a Colombian peso string such as "$295.000" or "$215.000 (2 personas)" into 295000. */
-export function parsePrice(value: string): number | null {
-  const match = value.match(/\$\s*([\d.]+)/);
-  if (!match) return null;
-  const amount = Number(match[1].replace(/\./g, ''));
-  return Number.isFinite(amount) ? amount : null;
-}
+import type { CabinSlug } from '@/data/cabins';
+import { getCabinPrice, parsePrice } from '@/lib/pricing';
 
 export interface BookingEstimate {
   nights: number;
@@ -18,18 +12,19 @@ export interface BookingEstimate {
 
 /**
  * Estimates the stay cost. Plans with a pricing table use the smallest tier that fits the
- * party size; otherwise the plan price is treated as a per-night rate.
+ * party size; otherwise the cabin price (or the plan price) is treated as a per-night rate.
  */
 export function estimateBooking(
   plan: Plan | undefined,
   guests: number,
-  range: { from?: Date; to?: Date } | undefined
+  range: { from?: Date; to?: Date } | undefined,
+  cabin?: CabinSlug
 ): BookingEstimate | null {
   if (!plan || !range?.from || !range.to) return null;
   const nights = differenceInCalendarDays(range.to, range.from);
   if (nights < 1) return null;
 
-  let perNight = parsePrice(plan.price);
+  let perNight = (cabin && getCabinPrice(plan.slug, cabin)) || parsePrice(plan.price);
   if (plan.pricingTable?.length) {
     const tiers = plan.pricingTable
       .map((row) => ({ guests: parseInt(row.guests, 10), price: parsePrice(row.price) }))
@@ -43,10 +38,3 @@ export function estimateBooking(
   const total = perNight * nights;
   return { nights, perNight, total, deposit: Math.round(total / 2) };
 }
-
-export const formatCop = (amount: number) =>
-  new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(amount);

@@ -1,0 +1,155 @@
+---
+import { getImageSize } from '../../utils/imageSize';
+
+export interface GalleryImage {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
+interface Props {
+  images: GalleryImage[];
+  /** grid: snap row on mobile, asymmetric grid on desktop. snap-row: horizontal row everywhere. single: one photo. */
+  variant?: 'grid' | 'snap-row' | 'single';
+  label?: string;
+  /** Extra classes: for single, the frame size/aspect ratio. */
+  class?: string;
+  eagerFirst?: boolean;
+}
+
+const { images, variant = 'grid', label, class: className = '', eagerFirst = false } = Astro.props;
+const items = images.map((img) => ({
+  ...img,
+  ...(img.width && img.height ? { width: img.width, height: img.height } : getImageSize(img.src)),
+}));
+
+const frame =
+  'group bg-muted focus-visible:outline-ring relative block overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2';
+const imgCls =
+  'absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100';
+
+// Desktop rhythm on a 6-col grid: first photo large (4x2), two beside it, then rows of three.
+// A leftover tail is widened so the grid never ends with an orphan hole.
+const total = items.length;
+const leftover = total >= 3 ? (total - 3) % 3 : 0;
+const cell = (i: number) => {
+  if (variant !== 'grid') return 'aspect-[4/3]';
+  if (total < 3) return 'aspect-[4/3] md:col-span-3';
+  if (i === 0) return 'aspect-[4/3] md:col-span-4 md:row-span-2 md:aspect-auto';
+  if (leftover === 1 && i === total - 1) return 'aspect-[4/3] md:col-span-6 md:aspect-[21/9]';
+  if (leftover === 2 && i >= total - 2) return 'aspect-[4/3] md:col-span-3';
+  return 'aspect-[4/3] md:col-span-2';
+};
+const rowItem =
+  'w-[82%] shrink-0 snap-center sm:w-[56%] ' +
+  (variant === 'snap-row' ? 'lg:w-[34%]' : 'md:w-auto');
+---
+
+{
+  variant === 'single' ? (
+    <div data-gallery class={`relative ${className}`}>
+      {items.map((img) => (
+        <a
+          href={img.src}
+          data-pswp-width={img.width}
+          data-pswp-height={img.height}
+          aria-label={`Ampliar: ${img.alt}`}
+          class={`${frame} h-full w-full cursor-default`}
+        >
+          <img
+            src={img.src}
+            alt={img.alt}
+            width={img.width}
+            height={img.height}
+            loading={eagerFirst ? 'eager' : 'lazy'}
+            fetchpriority={eagerFirst ? 'high' : undefined}
+            decoding="async"
+            class={imgCls}
+          />
+        </a>
+      ))}
+    </div>
+  ) : (
+    <div
+      data-gallery
+      role="group"
+      aria-label={label ?? 'Galería de fotos'}
+      class:list={[
+        'gallery-row -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-5 pb-2',
+        variant === 'grid' &&
+          'md:mx-0 md:grid md:snap-none md:grid-cols-6 md:gap-4 md:overflow-visible md:px-0 md:pb-0',
+        variant === 'snap-row' && 'md:mx-0 md:px-0',
+        className,
+      ]}
+    >
+      {items.map((img, i) => (
+        <a
+          href={img.src}
+          data-pswp-width={img.width}
+          data-pswp-height={img.height}
+          aria-label={`Ampliar: ${img.alt}`}
+          class={`${frame} min-h-11 cursor-default ${rowItem} ${cell(i)}`}
+        >
+          <img
+            src={img.src}
+            alt={img.alt}
+            width={img.width}
+            height={img.height}
+            loading={eagerFirst && i === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+            class={imgCls}
+          />
+        </a>
+      ))}
+    </div>
+  )
+}
+
+<style is:global>
+  .gallery-row {
+    scrollbar-width: none;
+  }
+  .gallery-row::-webkit-scrollbar {
+    display: none;
+  }
+  .pswp {
+    --pswp-bg: var(--secondary);
+    --pswp-placeholder-bg: color-mix(in oklab, var(--secondary) 80%, white);
+    --pswp-icon-color: var(--secondary-foreground);
+    --pswp-icon-color-secondary: var(--secondary);
+    --pswp-icon-stroke-color: var(--secondary);
+    --pswp-error-text-color: var(--secondary-foreground);
+    --pswp-root-z-index: 100000;
+    font-family: inherit;
+  }
+  .pswp__counter {
+    color: var(--secondary-foreground);
+    font-size: 0.875rem;
+  }
+  .pswp__button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .pswp__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--secondary-foreground);
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--secondary) 85%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import './gallery';
+</script>

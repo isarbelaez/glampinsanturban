@@ -2,82 +2,62 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
+@import '@fontsource-variable/outfit';
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2 0.02 240);
-  --card: oklch(0.96 0 0);
-  --card-foreground: oklch(0.2 0.02 240);
+  /* Paramo palette. One accent (teal). Ink for dark blocks, sand for ground, white for cards. */
+  --background: oklch(0.959 0.01 82); /* sand #F5F1EA */
+  --foreground: oklch(0.216 0.038 257); /* ink #0E1A2B */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.216 0.038 257);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 240);
-  --primary: oklch(0.71 0.12 214);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.15 0.05 250);
-  --secondary-foreground: oklch(1 0 0);
-  --muted: oklch(0.92 0.02 240);
-  --muted-foreground: oklch(0.4 0.02 240);
-  --accent: oklch(0.15 0.05 250);
-  --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.6 0.2 25);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.9 0.02 160);
-  --input: oklch(0.9 0.02 160);
-  --ring: oklch(0.65 0.12 204);
-  --radius: 0.625rem;
-  --font-sans: 'Inter Variable', sans-serif;
-  --font-serif: 'Source Serif 4 Variable', serif;
-  --font-dunkerque: 'Bebas Neue', sans-serif;
-  --chart-1: oklch(0.65 0.12 204);
-  --chart-2: oklch(0.62 0.16 90);
-  --chart-3: oklch(0.52 0.12 145);
-  --chart-4: oklch(0.42 0.09 160);
-  --chart-5: oklch(82.793% 0.14484 159.019);
-  --sidebar: oklch(0.98 0.01 160);
-  --sidebar-foreground: oklch(0.25 0.02 160);
-  --sidebar-primary: oklch(0.65 0.12 204);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.92 0.02 220);
-  --sidebar-accent-foreground: oklch(0.25 0.02 160);
-  --sidebar-border: oklch(0.9 0.02 160);
-  --sidebar-ring: oklch(0.65 0.12 204);
-}
+  --popover-foreground: oklch(0.216 0.038 257);
 
-.dark {
-  --background: oklch(0.18 0.02 160);
-  --foreground: oklch(0.98 0.01 160);
-  --card: oklch(0.15 0.02 165);
-  --card-foreground: oklch(0.98 0.01 160);
-  --popover: oklch(0.15 0.02 165);
-  --popover-foreground: oklch(0.98 0.01 160);
-  --primary: oklch(0.77 0.16 204);
-  --primary-foreground: oklch(0.1 0.02 204);
-  --secondary: oklch(0.25 0.04 160);
-  --secondary-foreground: oklch(0.98 0.01 160);
-  --muted: oklch(0.25 0.02 160);
-  --muted-foreground: oklch(0.7 0.02 160);
-  --accent: oklch(0.77 0.16 204);
-  --accent-foreground: oklch(0.1 0.02 204);
-  --destructive: oklch(0.6 0.2 25);
+  /* Accent: buttons and highlights. Text on it is ink, never white (contrast). */
+  --primary: oklch(0.666 0.111 221); /* teal #2BA3C4 */
+  --primary-foreground: oklch(0.216 0.038 257);
+  /* Accent for text and links on sand (AA contrast). */
+  --link: oklch(0.496 0.086 224); /* #176C86 */
+
+  /* Dark blocks. */
+  --secondary: oklch(0.216 0.038 257); /* ink */
+  --secondary-foreground: oklch(0.959 0.01 82);
+
+  --muted: oklch(0.921 0.016 83); /* sand-deep #EAE4D9 */
+  --muted-foreground: oklch(0.503 0.024 255); /* #5B6572 */
+  --accent: oklch(0.921 0.016 83);
+  --accent-foreground: oklch(0.216 0.038 257);
+
+  --success: oklch(0.539 0.069 152); /* frailejon #4F7A5A */
+  --destructive: oklch(0.55 0.2 25);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.25 0.02 160);
-  --input: oklch(0.25 0.02 160);
-  --ring: oklch(0.77 0.16 204);
-  --chart-1: oklch(0.77 0.16 204);
-  --chart-2: oklch(0.62 0.16 90);
-  --chart-3: oklch(0.52 0.12 145);
-  --chart-4: oklch(0.42 0.09 160);
-  --chart-5: oklch(0.32 0.05 160);
-  --sidebar: oklch(0.2 0.025 162);
-  --sidebar-foreground: oklch(0.98 0.01 160);
-  --sidebar-primary: oklch(0.77 0.16 204);
-  --sidebar-primary-foreground: oklch(0.1 0.02 204);
-  --sidebar-accent: oklch(0.77 0.16 204);
-  --sidebar-accent-foreground: oklch(0.1 0.02 204);
-  --sidebar-border: oklch(0.25 0.02 160);
-  --sidebar-ring: oklch(0.77 0.16 204);
+
+  --border: oklch(0.878 0.02 85); /* #DDD6C8 */
+  --input: oklch(0.878 0.02 85);
+  --ring: oklch(0.666 0.111 221);
+
+  /* One radius scale: 8 (chips), 12 (buttons), 16 (cards, images, inputs). Full only for icon buttons. */
+  --radius: 1rem;
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Outfit Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --chart-1: oklch(0.666 0.111 221);
+  --chart-2: oklch(0.216 0.038 257);
+  --chart-3: oklch(0.539 0.069 152);
+  --chart-4: oklch(0.503 0.024 255);
+  --chart-5: oklch(0.878 0.02 85);
+  --sidebar: oklch(0.959 0.01 82);
+  --sidebar-foreground: oklch(0.216 0.038 257);
+  --sidebar-primary: oklch(0.666 0.111 221);
+  --sidebar-primary-foreground: oklch(0.216 0.038 257);
+  --sidebar-accent: oklch(0.921 0.016 83);
+  --sidebar-accent-foreground: oklch(0.216 0.038 257);
+  --sidebar-border: oklch(0.878 0.02 85);
+  --sidebar-ring: oklch(0.666 0.111 221);
 }
 
 @theme inline {
@@ -114,18 +94,17 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-  --font-dunkerque: var(--font-dunkerque);
+  --font-display: var(--font-display);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1rem;
+  --radius-4xl: 1rem;
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -135,7 +114,16 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
+  --color-link: var(--link);
+  --color-success: var(--success);
+}
+
+@utility container {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 78rem;
 }
 
 @layer base {
@@ -337,4 +325,13 @@ dialog::backdrop {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Photos use the normal cursor everywhere, including inside the PhotoSwipe lightbox. */
+.pswp,
+.pswp__img,
+.pswp__item,
+.pswp--zoom-allowed .pswp__img,
+.pswp--zoomed-in .pswp__img {
+  cursor: default !important;
 }
