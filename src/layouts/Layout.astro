@@ -73,10 +73,10 @@ const siteTitle = title === 'Glamping Santurbán' ? title : `${title} | Glamping
     />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
-  <body class="bg-background text-foreground selection:bg-primary antialiased selection:text-white">
+  <body class="bg-background text-foreground selection:bg-primary selection:text-primary-foreground antialiased">
     <a
       href="#main-content"
-      class="bg-primary sr-only z-[100] rounded-full px-5 py-3 text-xs font-bold tracking-widest text-white uppercase focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+      class="bg-primary text-primary-foreground sr-only z-[100] rounded-md px-5 py-3 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
     >
       Saltar al contenido
     </a>
