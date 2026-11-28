@@ -120,6 +120,12 @@
   --color-success: var(--success);
 }
 
+@utility container {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 78rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -74,32 +74,37 @@ const navLinks = [
 
 {/* Outside the header: its backdrop-filter would become the containing block of fixed children. */}
 <div
-  id="mobile-menu-overlay"
-  class="pointer-events-none fixed inset-0 z-30 bg-black/50 opacity-0 transition-opacity duration-300 lg:hidden"
+  id="mobile-layer"
+  class="pointer-events-none fixed inset-0 z-40 overflow-hidden lg:hidden"
 >
-</div>
+  <div
+    id="mobile-menu-overlay"
+    class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300"
+  >
+  </div>
 
-<div
-  id="mobile-menu"
-  inert
-  class="bg-secondary text-secondary-foreground fixed top-0 right-0 bottom-0 z-40 w-[min(88vw,360px)] translate-x-full transition-transform duration-300 ease-out lg:hidden"
->
-  <div class="flex h-full flex-col px-7 pt-28 pb-10">
-    <nav aria-label="Móvil" class="flex flex-col">
-      {
-        navLinks.map((link) => (
-          <a
-            href={link.href}
-            class="mobile-nav-link font-display border-b border-white/10 py-4 text-2xl font-medium transition-colors hover:text-primary"
-          >
-            {link.name}
-          </a>
-        ))
-      }
-    </nav>
-    <LinkButton href={`${base}reservar/`} size="lg" class="mobile-nav-link mt-auto w-full">
-      Reservar
-    </LinkButton>
+  <div
+    id="mobile-menu"
+    inert
+    class="bg-secondary text-secondary-foreground absolute top-0 right-0 bottom-0 w-[min(88vw,360px)] translate-x-full transition-transform duration-300 ease-out"
+  >
+    <div class="flex h-full flex-col px-7 pt-28 pb-10">
+      <nav aria-label="Móvil" class="flex flex-col">
+        {
+          navLinks.map((link) => (
+            <a
+              href={link.href}
+              class="mobile-nav-link font-display hover:text-primary border-b border-white/10 py-4 text-2xl font-medium transition-colors"
+            >
+              {link.name}
+            </a>
+          ))
+        }
+      </nav>
+      <LinkButton href={`${base}reservar/`} size="lg" class="mobile-nav-link mt-auto w-full">
+        Reservar
+      </LinkButton>
+    </div>
   </div>
 </div>
 
@@ -109,6 +114,7 @@ const navLinks = [
   const toggle = document.getElementById('mobile-menu-toggle');
   const menu = document.getElementById('mobile-menu');
   const overlay = document.getElementById('mobile-menu-overlay');
+  const layer = document.getElementById('mobile-layer');
 
   // Transparent over the hero, solid after it. IntersectionObserver instead of a scroll listener.
   if (header && sentinel) {
@@ -127,7 +133,7 @@ const navLinks = [
     menu?.toggleAttribute('inert', !open);
     menu?.classList.toggle('translate-x-full', !open);
     overlay?.classList.toggle('opacity-0', !open);
-    overlay?.classList.toggle('pointer-events-none', !open);
+    layer?.classList.toggle('pointer-events-none', !open);
     document.body.style.overflow = open ? 'hidden' : '';
   };
 

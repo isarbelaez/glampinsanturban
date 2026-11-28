@@ -47,7 +47,7 @@ const base = import.meta.env.BASE_URL;
                 {cabin.tagline}
               </p>
               <p class="text-muted-foreground text-sm">{cabin.highlights.join(', ')}</p>
-              <div class="mt-auto flex items-end justify-between gap-4 pt-4">
+              <div class="mt-auto flex flex-col gap-4 pt-4 sm:flex-row sm:items-end sm:justify-between">
                 <p>
                   <span class="text-muted-foreground block text-sm">Desde</span>
                   <span class="font-display text-2xl font-semibold">
@@ -55,7 +55,7 @@ const base = import.meta.env.BASE_URL;
                   </span>
                   <span class="text-muted-foreground text-sm"> por noche</span>
                 </p>
-                <span class="bg-primary text-primary-foreground inline-flex h-11 items-center rounded-md px-5 text-sm font-semibold">
+                <span class="bg-primary text-primary-foreground inline-flex h-11 shrink-0 items-center justify-center rounded-md px-5 text-sm font-semibold whitespace-nowrap">
                   Ver planes
                 </span>
               </div>

@@ -17,7 +17,7 @@ const { title, intro, as: Tag = 'h2', onInk = false, className } = Astro.props;
 <div class={cn('max-w-2xl', className)}>
   <Tag
     class={cn(
-      'font-display text-3xl leading-[1.1] font-semibold tracking-tight text-balance md:text-5xl',
+      'font-display text-3xl leading-[1.1] font-semibold tracking-tight text-balance md:text-4xl',
       onInk ? 'text-secondary-foreground' : 'text-foreground'
     )}
   >
@@ -27,7 +27,7 @@ const { title, intro, as: Tag = 'h2', onInk = false, className } = Astro.props;
     intro && (
       <p
         class={cn(
-          'mt-4 max-w-[60ch] text-base leading-relaxed md:text-lg',
+          'mt-4 max-w-[60ch] text-base leading-relaxed',
           onInk ? 'text-secondary-foreground/75' : 'text-muted-foreground'
         )}
       >

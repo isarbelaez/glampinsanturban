@@ -69,6 +69,27 @@ Rules:
 - Reservar: form in three fieldsets (stay, dates, data) + sticky summary (nights, total, 50% deposit). Mobile: sticky bottom bar.
 - Interior pages (experiencias, nosotros, blog, 404): same shell, solid nav.
 
+## Reference rules (from the 3 Instagram design references, 2026-11-28)
+
+Private study of owner-authorized posts DeiNg0Hs8LP (cards), DevGBrBMeYd (tables), De0PRNBIDrm (choices). No media committed.
+
+Cards (plans, cabins):
+- Never a flat list of 9 loose lines. Group into at most 5 lines: title (large, bold), muted subtitle, one line of key facts, price block, one action.
+- Price is the decision: big price with the unit, small secondary rate line, one reassurance line (for example free cancellation) in success color.
+- Photo on top with carousel dots (Embla Carousel), 16 px radius, soft shadow, one primary button. Button text never wraps (`whitespace-nowrap`, full width on mobile).
+
+Tables (price matrix):
+- Stop boxing every cell. No grid of borders. Separate with whitespace and a single hairline between rows at most.
+- Label muted on the left, value bold on the right, numbers aligned. Highlight the best value. On mobile each row becomes a card.
+
+Choices (Hick's law):
+- Fewer visible options. Show the 3 most chosen, hide the rest behind one "Ver todos". Same for nav and filters. Primary action stands out, the rest are quiet.
+
+Galleries:
+- One library everywhere: PhotoSwipe (click to open, zoom, swipe, keyboard, captions). Never hand-rolled lightboxes.
+
+WhatsApp button uses the WhatsApp green `#25D366` (explicit client request), the only exception to the one-accent rule.
+
 ## Motion
 
 - Sober. Staggered reveal on scroll through `src/scripts/reveal.ts` (`data-reveal-group`, `data-reveal`), 200 ms hovers, shared photo transition between cabin card and cabin page (`view-transition-name`).

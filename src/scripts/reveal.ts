@@ -1,32 +1,30 @@
-import { animate, inView, stagger } from 'motion';
+import { animate, inView } from 'motion';
 
 /**
- * Staggered entrance for `[data-reveal-group]` containers: their `[data-reveal]` children fade
- * and rise once, when the group scrolls into view. Motion communicates reading order here.
- * Skipped entirely for users who prefer reduced motion.
+ * Entrance for `[data-reveal]` elements: each fades and rises once, when it scrolls into view.
+ * Only elements that start below the fold are hidden, so nothing is invisible at load and a
+ * tall section can never stay hidden. Skipped for users who prefer reduced motion.
  */
 function initReveal() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   document.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach((group) => {
     const items = Array.from(group.querySelectorAll<HTMLElement>('[data-reveal]'));
-    if (!items.length) return;
-
-    items.forEach((item) => {
+    items.forEach((item, index) => {
+      if (item.getBoundingClientRect().top <= window.innerHeight) return;
       item.style.opacity = '0';
+      inView(
+        item,
+        () => {
+          animate(
+            item,
+            { opacity: [0, 1], y: [24, 0] },
+            { duration: 0.6, delay: (index % 3) * 0.08, ease: [0.16, 1, 0.3, 1] }
+          );
+        },
+        { amount: 'some' }
+      );
     });
-
-    inView(
-      group,
-      () => {
-        animate(
-          items,
-          { opacity: [0, 1], y: [28, 0] },
-          { duration: 0.7, delay: stagger(0.1), ease: [0.16, 1, 0.3, 1] }
-        );
-      },
-      { amount: 0.15 }
-    );
   });
 }
 
