@@ -19,20 +19,20 @@ export function BookingFormField({
 }: BookingFormFieldProps) {
   return (
     <div className={cn('space-y-2', className)}>
-      <label htmlFor={htmlFor} className="text-foreground/80 block text-sm font-medium tracking-wide">
+      <label htmlFor={htmlFor} className="text-foreground block text-sm font-medium">
         {label}
       </label>
       <div className="relative">{children}</div>
-      {error && (
-        <p
-          id={htmlFor ? `${htmlFor}-error` : undefined}
-          role="alert"
-          className="animate-in fade-in slide-in-from-top-1 mt-1 text-xs text-red-600 duration-200"
-        >
-          <span className="font-bold">Error: </span>
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={htmlFor ? `${htmlFor}-error` : undefined}>{error}</FieldError>}
     </div>
+  );
+}
+
+export function FieldError({ id, children }: { id?: string; children: React.ReactNode }) {
+  return (
+    <p id={id} role="alert" className="text-destructive text-sm">
+      <span className="font-semibold">Error: </span>
+      {children}
+    </p>
   );
 }

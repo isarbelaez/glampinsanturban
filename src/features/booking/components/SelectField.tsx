@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
+import { controlClass } from './fieldStyles';
 
 export interface SelectOption {
   value: string;
@@ -24,21 +25,20 @@ export function SelectField({ value, onChange, options, placeholder, error, id }
         aria-describedby={error && id ? `${id}-error` : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`focus:border-primary/50 text-foreground w-full cursor-pointer appearance-none rounded-xl border ${
-          error ? 'border-red-500' : 'border-black/10'
-        } h-12 bg-white/50 py-3 pr-12 pl-4 transition-colors focus:outline-none`}
+        className={controlClass(error, 'cursor-pointer appearance-none pr-12')}
       >
-        <option value="" disabled className="text-black">
+        <option value="" disabled>
           {placeholder}
         </option>
         {options.map((option) => (
-          <option key={option.value} value={option.value} className="text-black">
+          <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
       </select>
       <ChevronDown
-        className="text-foreground/40 pointer-events-none absolute top-1/2 right-4 -translate-y-1/2"
+        aria-hidden="true"
+        className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 -translate-y-1/2"
         size={18}
       />
     </div>
