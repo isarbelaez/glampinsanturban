@@ -132,7 +132,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
                 <CheckCircle2 size={60} className="text-primary animate-in zoom-in duration-500" />
               </div>
             </div>
-            <h2 className="text-foreground mb-4 font-serif text-3xl font-bold md:text-4xl">
+            <h2 className="text-foreground mb-4 font-display text-3xl font-bold md:text-4xl">
               ¡Tu reserva ha sido enviada!
             </h2>
             <p className="text-foreground/60 mb-8 text-lg leading-relaxed">
@@ -169,7 +169,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
             <span className="text-primary mb-4 block text-sm font-bold tracking-[0.2em] uppercase">
               Comienza tu escape
             </span>
-            <h1 className="text-foreground font-serif text-4xl font-bold md:text-5xl">
+            <h1 className="text-foreground font-display text-4xl font-bold md:text-5xl">
               Reserva tu Experiencia
             </h1>
           </div>

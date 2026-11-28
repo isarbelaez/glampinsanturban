@@ -54,7 +54,7 @@ const iconMap: Record<string, any> = {
   <div class="container mx-auto px-4 md:px-6">
     <!-- Title & Horizontal Rectangle Summary -->
     <div class="mb-12">
-      <h1 class="text-foreground mb-8 font-serif text-4xl font-bold md:text-5xl lg:text-6xl">
+      <h1 class="text-foreground mb-8 font-display text-4xl font-bold md:text-5xl lg:text-6xl">
         {plan.title}
       </h1>
 
@@ -85,7 +85,7 @@ const iconMap: Record<string, any> = {
       <div class="space-y-12 lg:col-span-2">
         <!-- Main Description -->
         <div class="prose prose-slate max-w-none">
-          <h2 class="text-foreground mb-6 font-serif text-3xl font-bold">Sobre la experiencia</h2>
+          <h2 class="text-foreground mb-6 font-display text-3xl font-bold">Sobre la experiencia</h2>
           <p class="text-foreground/70 mb-8 text-lg leading-relaxed">
             {plan.details}
           </p>
@@ -93,7 +93,7 @@ const iconMap: Record<string, any> = {
           {
             plan.pricingTable && (
               <div class="bg-card my-8 max-w-md overflow-hidden rounded-2xl border border-black/5 p-6 shadow-lg">
-                <h3 class="text-foreground mb-4 flex items-center gap-2 font-serif text-xl font-bold">
+                <h3 class="text-foreground mb-4 flex items-center gap-2 font-display text-xl font-bold">
                   <span class="bg-primary/10 text-primary flex items-center justify-center rounded-lg p-1.5">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -239,7 +239,7 @@ const iconMap: Record<string, any> = {
                       <span class="text-foreground/80 text-sm">{cabin.name}</span>
                       <a
                         href={`${import.meta.env.BASE_URL}reservar/?cabana=${cabin.slug}&plan=${plan.slug}`}
-                        class="text-foreground hover:text-primary font-serif text-xl font-bold transition-colors"
+                        class="text-foreground hover:text-primary font-display text-xl font-bold transition-colors"
                         aria-label={`Reservar en ${cabin.name}, ${formatCop(getCabinPrice(plan.slug, cabin.slug)!)} por noche`}
                       >
                         {formatCop(getCabinPrice(plan.slug, cabin.slug)!)}
@@ -254,7 +254,7 @@ const iconMap: Record<string, any> = {
                   {plan.pricingTable ? 'Precio desde' : 'Precio por noche'}
                 </p>
                 <p
-                  class={`text-foreground font-serif font-bold ${plan.pricingTable ? 'text-2xl' : 'text-4xl'}`}
+                  class={`text-foreground font-display font-bold ${plan.pricingTable ? 'text-2xl' : 'text-4xl'}`}
                 >
                   {plan.price}
                 </p>

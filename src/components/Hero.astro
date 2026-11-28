@@ -1,147 +1,75 @@
 ---
-import pkg from 'lucide-react';
 import { asset } from '../utils/assets';
-const { MapPin, Leaf, Home, Lock, Play, ArrowRight } = pkg;
+import { cabins } from '../data/cabins';
 
+const base = import.meta.env.BASE_URL;
 const heroImage = asset('/images/adelante.webp');
-
-const benefits = [
-  { icon: MapPin, text: 'Ubicación privilegiada' },
-  { icon: Leaf, text: 'Experiencias únicas' },
-  { icon: Home, text: 'Confort ' },
-  { icon: Lock, text: 'Reservas seguras' },
-];
+const field =
+  'h-12 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring';
+const label = 'mb-1.5 block text-xs font-medium text-muted-foreground';
 ---
 
-<section
-  class="bg-background relative z-20 flex min-h-screen flex-col justify-center overflow-hidden pt-40 pb-32 md:py-32"
->
-  <!-- Hero Background with Cinematic Overlay -->
-  <div class="absolute inset-0 z-0">
+<section class="relative">
+  <div class="relative flex min-h-[100dvh] items-end overflow-hidden bg-secondary">
     <img
       src={heroImage}
-      alt="Glamping Santurban Luxury Experience"
-      class="animate-slow-zoom h-full w-full object-cover opacity-100"
+      alt="Glamping en el páramo de Santurbán al atardecer"
+      class="absolute inset-0 h-full w-full object-cover"
       width="1920"
       height="1080"
       fetchpriority="high"
       decoding="async"
     />
-    <!-- Dark Cinematic Overlay & Gradient -->
-    <div class="absolute inset-0 bg-black/40"></div>
-    <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent"></div>
+    <div
+      class="absolute inset-0 bg-linear-to-t from-secondary/85 via-secondary/30 to-secondary/10"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="relative container mx-auto px-5 pt-32 pb-40 md:px-8 md:pb-48">
+      <h1
+        class="font-display max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-white md:text-6xl lg:text-7xl"
+      >
+        Escapa a la naturaleza sin perder el confort
+      </h1>
+      <p class="mt-5 max-w-[46ch] text-base leading-relaxed text-white/85 md:text-lg">
+        Glamping en el páramo de Santurbán, con cabañas, fogata y planes para descansar de verdad.
+      </p>
+    </div>
   </div>
 
-  <div class="relative z-10 container mx-auto px-6 pb-32 md:pb-40 lg:px-20">
-    <div class="animate-fade-in-up flex flex-col items-start text-left">
-      <!-- Luxury Badge -->
-      <div class="mb-10 flex items-center gap-3 overflow-hidden">
-        <span class="bg-primary/60 h-[1px] w-8"></span>
-        <p class="text-[10px] font-bold tracking-[0.6em] text-white/60 uppercase">
-          UNA AVENTURA MAGICA
-        </p>
-      </div>
-
-      <!-- Headline: Editorial Hierarchy -->
-      <h1 class="mb-6 font-serif leading-[1.1] font-bold text-white uppercase md:mb-8">
-        <span class="block text-3xl tracking-tight opacity-90 md:text-3xl lg:text-4xl">
-          ESCAPA A LA
-        </span>
-        <span class="text-primary block text-5xl tracking-tighter md:text-6xl lg:text-7xl">
-          NATURALEZA
-        </span>
-        <span
-          class="mt-4 block text-xs font-light tracking-[0.4em] text-white/70 md:mt-5 md:text-xs lg:text-sm"
-        >
-          CON LUJO Y ESTILO
-        </span>
-      </h1>
-
-      <!-- Description: Boutique Hotel Style -->
-      <p
-        class="mb-14 max-w-[500px] text-[13px] leading-relaxed font-light text-white/60 md:text-sm"
-      >
-        Desconéctate del mundo y sumérgete en una experiencia donde la tranquilidad del páramo
-        envuelve cada momento.
-      </p>
-
-      <!-- Action Area -->
-      <div class="flex flex-col items-start gap-8 sm:flex-row sm:items-center md:gap-14">
-        <a
-          href={`${import.meta.env.BASE_URL}reservar/`}
-          class="group bg-primary hover:bg-primary/90 shadow-primary/20 relative flex items-center justify-center gap-4 rounded-full px-12 py-6 text-xs font-bold tracking-widest text-white uppercase shadow-2xl transition-all hover:scale-105 active:scale-95"
-        >
-          <span>Reservar ahora</span>
-          <ArrowRight size={16} class="transition-transform group-hover:translate-x-1" />
-        </a>
-
-        <a
-          href={`${import.meta.env.BASE_URL}experiencias/`}
-          class="group flex items-center gap-5 text-white/70 transition-all hover:text-white"
-        >
-          <div
-            class="group-hover:bg-primary group-hover:border-primary flex h-14 w-14 items-center justify-center rounded-full border border-white/10 transition-all duration-500"
-          >
-            <Play size={16} fill="currentColor" class="ml-1" />
-          </div>
-          <span class="text-[10px] font-bold tracking-[0.3em] uppercase">Ver experiencia</span>
-        </a>
-      </div>
-    </div>
-
-    <!-- Info Bar (Rectangle) - Positioned to bridge Hero and next section -->
-    <div
-      class="animate-fade-in-up-delayed absolute bottom-0 left-0 z-30 flex w-full translate-y-1/2 justify-center px-6"
+  <div class="relative z-10 container mx-auto -mt-24 px-5 md:-mt-20 md:px-8">
+    <form
+      action={`${base}reservar/`}
+      method="get"
+      aria-label="Buscar disponibilidad"
+      class="bg-card grid grid-cols-2 items-end gap-4 rounded-lg border border-border p-5 shadow-[0_24px_60px_-24px_oklch(0.216_0.038_257/0.35)] md:p-6 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]"
     >
-      <div
-        class="bg-card w-full max-w-6xl rounded-3xl border border-black/5 p-8 shadow-2xl transition-transform hover:scale-[1.01] md:p-10"
-      >
-        <div class="grid grid-cols-2 gap-8 md:gap-6 lg:grid-cols-4">
-          {
-            benefits.map((benefit) => (
-              <div class="group flex items-center gap-5">
-                <div class="bg-secondary/10 text-secondary group-hover:bg-primary flex h-12 w-12 items-center justify-center rounded-2xl transition-all duration-500 group-hover:text-white">
-                  <benefit.icon size={22} strokeWidth={1.5} />
-                </div>
-                <span class="text-secondary text-xs leading-tight font-semibold tracking-wide md:text-sm">
-                  {benefit.text}
-                </span>
-              </div>
-            ))
-          }
-        </div>
+      <div class="col-span-2 lg:col-span-1">
+        <label for="hero-cabana" class={label}>Cabaña</label>
+        <select id="hero-cabana" name="cabana" class={field}>
+          <option value="">Cualquiera</option>
+          {cabins.map((cabin) => <option value={cabin.slug}>{cabin.name}</option>)}
+        </select>
       </div>
-    </div>
+      <div>
+        <label for="hero-llegada" class={label}>Llegada</label>
+        <input id="hero-llegada" name="llegada" type="date" class={field} />
+      </div>
+      <div>
+        <label for="hero-salida" class={label}>Salida</label>
+        <input id="hero-salida" name="salida" type="date" class={field} />
+      </div>
+      <div>
+        <label for="hero-personas" class={label}>Personas</label>
+        <input id="hero-personas" name="personas" type="number" min="1" max="10" value="2" class={field} />
+      </div>
+      <button
+        type="submit"
+        class="bg-primary text-primary-foreground hover:bg-primary/85 col-span-2 h-12 rounded-md px-7 text-sm font-semibold whitespace-nowrap transition-colors lg:col-span-1"
+      >
+        Ver disponibilidad
+      </button>
+    </form>
   </div>
 </section>
-
-<style>
-  @keyframes slow-zoom {
-    from {
-      transform: scale(1);
-    }
-    to {
-      transform: scale(1.1);
-    }
-  }
-  .animate-slow-zoom {
-    animation: slow-zoom 20s ease-in-out infinite alternate;
-  }
-  @keyframes fade-in-up {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  .animate-fade-in-up {
-    animation: fade-in-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-  .animate-fade-in-up-delayed {
-    opacity: 0;
-    animation: fade-in-up 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
-  }
-</style>
