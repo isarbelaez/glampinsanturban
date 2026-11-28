@@ -24,7 +24,20 @@ export default defineConfig({
     // Pre-bundle libraries that are only imported dynamically so the dev server does not
     // re-optimize (504 Outdated Optimize Dep) the first time a lightbox or carousel loads.
     optimizeDeps: {
-      include: ['photoswipe', 'photoswipe/lightbox', 'embla-carousel', 'motion'],
+      include: [
+        'photoswipe',
+        'photoswipe/lightbox',
+        'embla-carousel',
+        'motion',
+        'react-day-picker',
+        'date-fns',
+        'date-fns/locale',
+        'react-hook-form',
+        '@hookform/resolvers/zod',
+        'zod',
+        'lucide-react',
+        'maplibre-gl',
+      ],
     },
   },
 

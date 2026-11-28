@@ -68,23 +68,25 @@ export function DatePickerWithRange({
       </div>
 
       <div className="border-border bg-background rounded-lg border p-3 md:p-5">
-        <Calendar
-          mode="range"
-          defaultMonth={value?.from}
-          selected={value}
-          onSelect={(range) => {
-            if (range?.from && range?.to && hasOverlap(range.from, range.to, bookedEvents)) {
-              onChange?.({ from: range.from, to: undefined });
-              return;
-            }
-            onChange?.(range);
-          }}
-          numberOfMonths={wide ? 2 : 1}
-          className="md:[--cell-size:2.25rem]"
-          locale={es}
-          modifiers={{ booked: (date) => isDateBooked(date, bookedEvents) }}
-          disabled={(date) => date < startOfToday() || isDateBooked(date, bookedEvents)}
-        />
+        <div className={wide ? undefined : 'mx-auto max-w-sm'}>
+          <Calendar
+            mode="range"
+            defaultMonth={value?.from}
+            selected={value}
+            onSelect={(range) => {
+              if (range?.from && range?.to && hasOverlap(range.from, range.to, bookedEvents)) {
+                onChange?.({ from: range.from, to: undefined });
+                return;
+              }
+              onChange?.(range);
+            }}
+            numberOfMonths={wide ? 2 : 1}
+            className="md:[--cell-size:2.25rem]"
+            locale={es}
+            modifiers={{ booked: (date) => isDateBooked(date, bookedEvents) }}
+            disabled={(date) => date < startOfToday() || isDateBooked(date, bookedEvents)}
+          />
+        </div>
         <div className="text-muted-foreground mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
           <span>Los días tachados ya están reservados.</span>
           {value && (
