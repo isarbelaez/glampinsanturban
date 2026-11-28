@@ -1,10 +1,10 @@
 ---
-import LinkButton from './ui/LinkButton.astro';
-import { getFeatureIcon } from './plans/featureIcons';
+import StayCard from './cards/StayCard.astro';
 
 interface Props {
   slug: string;
   image: string;
+  gallery?: string[];
   title: string;
   price: string;
   /** Prefixes the price with "Desde" when it is the lowest of several cabin prices. */
@@ -14,55 +14,32 @@ interface Props {
   features: string[];
 }
 
-const { slug, image, title, price, priceFrom, href, description, features } = Astro.props;
+const { slug, image, gallery, title, price, priceFrom, href, description, features } = Astro.props;
 const link = href ?? `${import.meta.env.BASE_URL}planes/${slug}/`;
+const photos = [image, ...(gallery ?? []).filter((src) => src !== image)];
+const accents: Record<string, string> = { calefaccion: 'calefacción', decoracion: 'decoración' };
+const label = (feature: string) => {
+  const text = accents[feature.toLowerCase()] ?? feature.toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+const facts = (features ?? [])
+  .filter((feature) => feature !== 'wifi')
+  .slice(0, 3)
+  .map(label)
+  .join(' · ');
 ---
 
-<article class="group bg-card border-border flex h-full flex-col overflow-hidden rounded-lg border">
-  <div class="aspect-[4/3] overflow-hidden">
-    <img
-      src={image}
-      alt={title}
-      width="800"
-      height="600"
-      class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-      loading="lazy"
-      decoding="async"
-    />
-  </div>
-
-  <div class="flex flex-1 flex-col p-6">
-    <h3 class="font-display text-2xl font-semibold tracking-tight text-balance">{title}</h3>
-    <p class="mt-3">
-      {priceFrom && <span class="text-muted-foreground text-sm">Desde </span>}
-      <span class="font-display text-2xl font-semibold">{price}</span>
-      <span class="text-muted-foreground text-sm"> por noche</span>
-    </p>
-    <p class="text-muted-foreground mt-3 text-base leading-relaxed">{description}</p>
-
-    <ul class="mt-4 mb-6 flex flex-wrap gap-3">
-      {
-        (features || []).map((feature) => {
-          const Icon = getFeatureIcon(feature);
-          return (
-            Icon && (
-              <li class="text-link" title={feature}>
-                <Icon size={20} aria-hidden="true" />
-                <span class="sr-only">{feature}</span>
-              </li>
-            )
-          );
-        })
-      }
-    </ul>
-
-    <LinkButton
-      href={link}
-      variant="dark"
-      class="mt-auto w-full"
-      aria-label={`Ver detalles de ${title}`}
-    >
-      Ver detalles
-    </LinkButton>
-  </div>
-</article>
+<StayCard
+  images={photos}
+  alt={title}
+  title={title}
+  subtitle={description}
+  facts={facts}
+  priceLabel={priceFrom ? 'Desde' : undefined}
+  price={price}
+  priceNote={priceFrom ? 'Según la cabaña que elijas' : undefined}
+  reassurance="Cancela hasta 7 días antes"
+  href={link}
+  cta="Ver plan"
+  ctaLabel={`Ver detalles de ${title}`}
+/>

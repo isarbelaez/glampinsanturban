@@ -6,17 +6,26 @@ import { getCabinPrice, formatCop, hasCabinPricing } from '../../lib/pricing';
 const base = import.meta.env.BASE_URL;
 // Plans priced per cabin, in catalogue order.
 const plans = plansData.filter((plan) => hasCabinPricing(plan.slug));
+const rows = plans.map((plan) => {
+  const prices = cabins.map((cabin) => getCabinPrice(plan.slug, cabin.slug)!);
+  const best = Math.min(...prices);
+  return {
+    plan,
+    cells: cabins.map((cabin, i) => ({ cabin, price: prices[i], isBest: prices[i] === best })),
+  };
+});
 ---
 
+<!-- Always a white card with explicit ink text, so it reads on sand and inside the ink block. -->
 <div
   tabindex="0"
   role="region"
   aria-labelledby="price-matrix-caption"
-  class="matrix-wrapper border-border bg-card rounded-lg border"
+  class="matrix-wrapper bg-card text-card-foreground rounded-lg p-2 shadow-md md:p-4"
 >
   <table class="matrix">
     <caption id="price-matrix-caption" class="sr-only">
-      Precio por noche de cada plan según la cabaña
+      Precio por noche de cada plan según la cabaña. El precio más bajo de cada plan va resaltado.
     </caption>
     <thead>
       <tr>
@@ -26,85 +35,112 @@ const plans = plansData.filter((plan) => hasCabinPricing(plan.slug));
     </thead>
     <tbody>
       {
-        plans.map((plan) => (
+        rows.map(({ plan, cells }) => (
           <tr>
             <th scope="row">
               <a href={`${base}planes/${plan.slug}/`}>{plan.title}</a>
             </th>
-            {cabins.map((cabin) => {
-              const price = getCabinPrice(plan.slug, cabin.slug)!;
-              return (
-                <td data-label={cabin.name}>
-                  <a
-                    href={`${base}reservar/?cabana=${cabin.slug}&plan=${plan.slug}`}
-                    aria-label={`Reservar ${plan.title} en ${cabin.name}, ${formatCop(price)} por noche`}
-                  >
-                    {formatCop(price)}
-                  </a>
-                </td>
-              );
-            })}
+            {cells.map(({ cabin, price, isBest }) => (
+              <td data-label={cabin.name}>
+                <a
+                  href={`${base}reservar/?cabana=${cabin.slug}&plan=${plan.slug}`}
+                  aria-label={`Reservar ${plan.title} en ${cabin.name}, ${formatCop(price)} por noche`}
+                  data-best={isBest ? '' : undefined}
+                >
+                  {formatCop(price)}
+                </a>
+              </td>
+            ))}
           </tr>
         ))
       }
     </tbody>
   </table>
+  <p class="matrix-note">
+    <span class="matrix-swatch" aria-hidden="true"></span>
+    Precio más bajo del plan. Valores por noche.
+  </p>
 </div>
 
 <style>
   .matrix-wrapper {
-    color: var(--card-foreground);
     overflow: auto;
     max-inline-size: 100%;
     container-type: inline-size;
   }
   .matrix {
     inline-size: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
+    border-collapse: collapse;
     text-align: start;
-  }
-  .matrix thead {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
+    color: var(--card-foreground);
   }
   .matrix th,
   .matrix td {
-    padding: 1rem 1.25rem;
-    border-block-end: 1px solid var(--border);
+    padding: 0.875rem 1rem;
     white-space: nowrap;
+    text-align: start;
   }
   .matrix thead th {
-    background: var(--card);
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--muted-foreground);
+    background: transparent;
+  }
+  .matrix thead th:not(:first-child),
+  .matrix td {
+    text-align: end;
+  }
+  .matrix thead th:not(:first-child) {
+    padding-inline-end: 1.75rem;
+  }
+  .matrix tbody tr + tr {
+    border-block-start: 1px solid var(--border);
   }
   .matrix tbody th {
-    position: sticky;
-    inset-inline-start: 0;
-    background: var(--card);
     font-family: var(--font-display);
     font-size: 1.05rem;
     font-weight: 600;
+    color: var(--card-foreground);
+    background: transparent;
   }
-  .matrix tbody tr:last-child > * {
-    border-block-end: 0;
+  .matrix tbody th a {
+    color: inherit;
+  }
+  .matrix tbody th a:hover,
+  .matrix td a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .matrix td a {
     display: inline-block;
-    padding-block: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
     font-weight: 600;
-    color: var(--link);
-    text-decoration-line: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 4px;
-    transition: text-decoration-color 0.2s;
+    font-variant-numeric: tabular-nums;
+    color: var(--card-foreground);
   }
-  .matrix td a:hover,
-  .matrix td a:focus-visible {
-    text-decoration-color: currentColor;
+  .matrix td a[data-best] {
+    background: color-mix(in oklab, var(--success) 14%, var(--card));
+    color: var(--card-foreground);
+  }
+  .matrix a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .matrix-note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.75rem 1rem 0.5rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  .matrix-swatch {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border-radius: 0.25rem;
+    background: color-mix(in oklab, var(--success) 14%, var(--card));
+    border: 1px solid color-mix(in oklab, var(--success) 40%, var(--card));
   }
 
   /* Narrow containers: each plan becomes a card, labels injected from data-label. */
@@ -120,25 +156,22 @@ const plans = plansData.filter((plan) => hasCabinPricing(plan.slug));
     .matrix thead {
       display: none;
     }
-    .matrix tr {
-      border-block-end: 1px solid var(--border);
-      padding-block-end: 0.5rem;
+    .matrix tbody tr {
+      padding: 0.75rem 0.5rem;
     }
     .matrix tbody th {
-      position: static;
-      border-block-end: 0;
-      padding-block-end: 0.25rem;
+      padding: 0 0.5rem 0.25rem;
     }
     .matrix td {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      border-block-end: 0;
-      padding-block: 0.35rem;
+      padding: 0 0.5rem;
     }
     .matrix td::before {
       content: attr(data-label);
       color: var(--muted-foreground);
-      font-size: 0.85rem;
+      font-size: 0.9rem;
     }
   }
 </style>

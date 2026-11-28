@@ -1,0 +1,108 @@
+---
+interface Props {
+  images: string[];
+  alt: string;
+  /** view-transition-name for the first photo (shared with the destination page). */
+  transitionName?: string;
+  aspect?: string;
+}
+
+const { images, alt, transitionName, aspect = 'aspect-[4/3]' } = Astro.props;
+const slides = images.slice(0, 5);
+const multi = slides.length > 1;
+---
+
+<div data-stay-carousel class="relative">
+  <div
+    data-viewport
+    tabindex={multi ? 0 : undefined}
+    role={multi ? 'group' : undefined}
+    aria-roledescription={multi ? 'carrusel' : undefined}
+    aria-label={multi ? `Fotos de ${alt}` : undefined}
+    class="focus-visible:outline-ring overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    <div class="flex touch-pan-y">
+      {
+        slides.map((src, i) => (
+          <div
+            class={`min-w-0 flex-[0_0_100%] ${aspect}`}
+            role={multi ? 'group' : undefined}
+            aria-roledescription={multi ? 'foto' : undefined}
+            aria-label={multi ? `${i + 1} de ${slides.length}` : undefined}
+          >
+            <img
+              src={src}
+              alt={i === 0 ? alt : ''}
+              width="800"
+              height="600"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              style={i === 0 && transitionName ? `view-transition-name: ${transitionName}` : undefined}
+              class="h-full w-full object-cover"
+            />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    multi && (
+      <div class="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
+        <div class="pointer-events-auto flex items-center rounded-full bg-black/35 px-1 backdrop-blur-sm">
+          {slides.map((_, i) => (
+            <button
+              type="button"
+              data-dot={i}
+              aria-label={`Ver foto ${i + 1} de ${slides.length}`}
+              aria-current={i === 0 ? 'true' : undefined}
+              class="group/dot focus-visible:outline-ring flex size-6 items-center justify-center rounded-full focus-visible:outline-2"
+            >
+              <span class="block size-1.5 rounded-full bg-white/55 transition-[transform,background-color] duration-200 group-aria-[current=true]/dot:scale-125 group-aria-[current=true]/dot:bg-white motion-reduce:transition-none" />
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  import EmblaCarousel from 'embla-carousel';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function init(root: HTMLElement) {
+    if (root.dataset.ready) return;
+    const viewport = root.querySelector<HTMLElement>('[data-viewport]');
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dot]'));
+    if (!viewport || dots.length < 2) return;
+    root.dataset.ready = 'true';
+
+    const embla = EmblaCarousel(viewport, { loop: false, duration: reduced.matches ? 0 : 25 });
+    const sync = () => {
+      const current = embla.selectedScrollSnap();
+      dots.forEach((dot, i) => {
+        if (i === current) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+    embla.on('select', sync);
+    dots.forEach((dot, i) =>
+      dot.addEventListener('click', () => embla.scrollTo(i, reduced.matches))
+    );
+    viewport.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        embla.scrollNext(reduced.matches);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        embla.scrollPrev(reduced.matches);
+      }
+    });
+    sync();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-stay-carousel]').forEach(init);
+</script>
