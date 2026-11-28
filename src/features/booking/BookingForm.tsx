@@ -3,13 +3,15 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { User, CheckCircle2 } from 'lucide-react';
 import { plansData } from '@/data/plans';
+import { cabins, getCabin, type CabinSlug } from '@/data/cabins';
+import { formatCop, getCabinPrice, hasCabinPricing } from '@/lib/pricing';
 import { bookingSchema, type BookingFormValues } from './schema';
 import { BookingFormField } from './components/BookingFormField';
-import { PlanSelector } from './components/PlanSelector';
+import { SelectField } from './components/SelectField';
 import { GuestCounter } from './components/GuestCounter';
 import { DatePickerWithRange } from './components/DatePickerWithRange';
 import { cn } from '@/lib/utils';
-import { estimateBooking, formatCop } from './estimate';
+import { estimateBooking } from './estimate';
 
 import { fetchAndParseCalendar, type CalendarEvent } from '@/utils/calendar';
 
@@ -26,6 +28,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
     control,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
@@ -34,6 +37,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
     defaultValues: {
       nombre: '',
       apellido: '',
+      cabana: '',
       plan: '',
       personas: 2,
       dateRange: undefined,
@@ -42,9 +46,20 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
 
   const selectedPlanSlug = watch('plan');
   const selectedPlan = plansData.find((p) => p.slug === selectedPlanSlug);
+  const selectedCabin = getCabin(watch('cabana') ?? '');
+  const needsCabin = hasCabinPricing(selectedPlanSlug);
   const guests = watch('personas');
   const dateRange = watch('dateRange');
-  const estimate = estimateBooking(selectedPlan, Number(guests) || 1, dateRange);
+  const estimate = estimateBooking(selectedPlan, Number(guests) || 1, dateRange, selectedCabin?.slug);
+
+  // Prefill cabin and plan from links such as /reservar?cabana=el-cielo&plan=santurban
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const cabana = params.get('cabana');
+    const plan = params.get('plan');
+    if (cabana && getCabin(cabana)) setValue('cabana', cabana);
+    if (plan && plansData.some((p) => p.slug === plan)) setValue('plan', plan);
+  }, [setValue]);
 
   useEffect(() => {
     async function loadAvailability() {
@@ -69,6 +84,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
     const planName = selectedPlan?.title || data.plan;
     const message = `Hola! Me gustaría solicitar una reserva:
 *Nombre:* ${data.nombre} ${data.apellido}
+*Cabaña:* ${selectedCabin?.name ?? 'Por definir'}
 *Plan:* ${planName}
 *Personas:* ${data.personas}
 *Llegada:* ${data.dateRange.from.toLocaleDateString()}
@@ -218,15 +234,45 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
                     name="plan"
                     control={control}
                     render={({ field }) => (
-                      <PlanSelector
+                      <SelectField
                         id="booking-plan"
                         value={field.value}
                         onChange={field.onChange}
+                        placeholder="Selecciona un plan..."
+                        options={plansData.map((plan) => ({
+                          value: plan.slug,
+                          label: plan.title,
+                        }))}
                         error={!!errors.plan}
                       />
                     )}
                   />
                 </BookingFormField>
+
+                {needsCabin && (
+                  <BookingFormField label="Cabaña" htmlFor="booking-cabana" error={errors.cabana?.message}>
+                    <Controller
+                      name="cabana"
+                      control={control}
+                      render={({ field }) => (
+                        <SelectField
+                          id="booking-cabana"
+                          value={field.value ?? ''}
+                          onChange={field.onChange}
+                          placeholder="Selecciona una cabaña..."
+                          options={cabins.map((cabin) => {
+                            const price = getCabinPrice(selectedPlanSlug, cabin.slug as CabinSlug);
+                            return {
+                              value: cabin.slug,
+                              label: price ? `${cabin.name} - ${formatCop(price)}` : cabin.name,
+                            };
+                          })}
+                          error={!!errors.cabana}
+                        />
+                      )}
+                    />
+                  </BookingFormField>
+                )}
 
                 <BookingFormField label="Personas" htmlFor="booking-personas" error={errors.personas?.message}>
                   <Controller

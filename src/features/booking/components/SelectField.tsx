@@ -1,15 +1,21 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
-import { plansData } from '@/data/plans';
 
-interface PlanSelectorProps {
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+interface SelectFieldProps {
   value: string;
   onChange: (value: string) => void;
+  options: SelectOption[];
+  placeholder: string;
   error?: boolean;
   id?: string;
 }
 
-export function PlanSelector({ value, onChange, error, id }: PlanSelectorProps) {
+export function SelectField({ value, onChange, options, placeholder, error, id }: SelectFieldProps) {
   return (
     <div className="relative">
       <select
@@ -23,11 +29,11 @@ export function PlanSelector({ value, onChange, error, id }: PlanSelectorProps) 
         } h-12 bg-white/50 py-3 pr-12 pl-4 transition-colors focus:outline-none`}
       >
         <option value="" disabled className="text-black">
-          Selecciona un plan...
+          {placeholder}
         </option>
-        {plansData.map((plan) => (
-          <option key={plan.slug} value={plan.slug} className="text-black">
-            {plan.title}
+        {options.map((option) => (
+          <option key={option.value} value={option.value} className="text-black">
+            {option.label}
           </option>
         ))}
       </select>
