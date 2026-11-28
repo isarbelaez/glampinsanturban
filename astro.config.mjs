@@ -10,7 +10,7 @@ import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://siteisabella.vercel.app',
+  site: 'https://glampingsanturban.com',
 
   // Despliegue en Vercel
   output: 'static',

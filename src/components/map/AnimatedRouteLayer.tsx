@@ -98,7 +98,7 @@ export function AnimatedRouteLayer({ animate }: AnimatedRouteLayerProps) {
         type: 'line',
         source: SOURCE_ID,
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.9 },
+        paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 1 },
       });
 
       map.addLayer({
@@ -106,7 +106,7 @@ export function AnimatedRouteLayer({ animate }: AnimatedRouteLayerProps) {
         type: 'line',
         source: SOURCE_ID,
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': resolveToken('--link', '#176c86'), 'line-width': 3.5 },
+        paint: { 'line-color': resolveToken('--secondary', '#0e1a2b'), 'line-width': 4 },
       });
     }
 

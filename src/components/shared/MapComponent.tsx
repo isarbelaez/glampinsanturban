@@ -31,12 +31,15 @@ function FitRoute() {
   return null;
 }
 
-function MarkerLabel({ children, side }: { children: string; side: 'right' | 'left' }) {
+function MarkerLabel({ children, side }: { children: string; side: 'right' | 'left' | 'bottom' }) {
   return (
     <span
       className={cn(
-        'bg-card text-foreground border-border pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap shadow-sm',
-        side === 'right' ? 'left-full ml-2' : 'right-full mr-2'
+        'bg-card text-foreground border-border pointer-events-none absolute rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap shadow-sm',
+        side !== 'bottom' && 'top-1/2 -translate-y-1/2',
+        side === 'right' && 'left-full ml-2',
+        side === 'left' && 'right-full mr-2',
+        side === 'bottom' && 'top-full left-1/2 mt-2 -translate-x-1/2 translate-y-0'
       )}
     >
       {children}
@@ -68,7 +71,7 @@ export function MapComponent({ className }: { className?: string }) {
           <MarkerContent>
             <div className="relative">
               <span className="border-card bg-secondary block size-3.5 rounded-full border-2 shadow-sm" />
-              <MarkerLabel side="right">Bucaramanga</MarkerLabel>
+              <MarkerLabel side="bottom">Bucaramanga</MarkerLabel>
             </div>
           </MarkerContent>
         </MapMarker>
