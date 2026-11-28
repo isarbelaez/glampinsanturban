@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import Section from '../components/layout/Section.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
+import Gallery from '../components/gallery/Gallery.astro';
 import { asset } from '../utils/assets';
 import pkg from 'lucide-react';
 const { TreePine, Home, Users, Heart } = pkg;
@@ -37,14 +38,11 @@ const values = [
           </div>
         </div>
         <div data-reveal>
-          <img
-            src={asset('/images/cabaña.webp')}
-            alt="Cabaña del Glamping Santurbán"
-            width="1200"
-            height="900"
-            loading="lazy"
-            decoding="async"
-            class="aspect-[4/5] w-full rounded-lg object-cover"
+          <Gallery
+            variant="single"
+            eagerFirst
+            class="aspect-[4/5] w-full"
+            images={[{ src: asset('/images/cabaña.webp'), alt: 'Cabaña del Glamping Santurbán' }]}
           />
         </div>
       </div>

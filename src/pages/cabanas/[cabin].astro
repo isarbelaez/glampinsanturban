@@ -4,6 +4,7 @@ import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import PlanCard from '../../components/PlanCard.astro';
 import PhotoStrip from '../../components/cabins/PhotoStrip.astro';
+import Gallery from '../../components/gallery/Gallery.astro';
 import Section from '../../components/layout/Section.astro';
 import SectionHeading from '../../components/ui/SectionHeading.astro';
 import LinkButton from '../../components/ui/LinkButton.astro';
@@ -80,16 +81,12 @@ const reserveHref = `${base}reservar/?cabana=${cabin.slug}`;
             </p>
           </div>
         </div>
-        <div class="lg:col-span-7">
-          <img
-            src={cabin.image}
-            alt={`Exterior de la ${cabin.name}`}
-            width="1200"
-            height="900"
-            fetchpriority="high"
-            decoding="async"
-            style={`view-transition-name: cabin-${cabin.slug}`}
-            class="aspect-[4/3] w-full rounded-lg object-cover"
+        <div class="lg:col-span-7" style={`view-transition-name: cabin-${cabin.slug}`}>
+          <Gallery
+            variant="single"
+            eagerFirst
+            class="aspect-[4/3] w-full"
+            images={[{ src: cabin.image, alt: `Exterior de la ${cabin.name}` }]}
           />
         </div>
       </div>

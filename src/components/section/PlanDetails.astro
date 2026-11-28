@@ -1,7 +1,6 @@
 ---
 import type { Plan } from '../../data/plans';
-import GalleryTile from '../plans/GalleryTile.astro';
-import PhotoLightbox from '../plans/PhotoLightbox.astro';
+import Gallery from '../gallery/Gallery.astro';
 import PlanPricePanel from '../plans/PlanPricePanel.astro';
 import { Check, getFeatureIcon } from '../plans/featureIcons';
 
@@ -54,20 +53,26 @@ const crumbLink =
           </ul>
         </header>
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2" data-reveal>
+        <div class="space-y-4" data-reveal>
           {
-            photos.map((img, idx) => (
-              <GalleryTile
-                src={img}
-                alt={`${plan.title}, foto ${idx + 1}`}
-                eager={idx === 0}
-                class={idx === 0 ? 'aspect-[4/3] md:col-span-2 md:aspect-[16/10]' : 'aspect-[4/3]'}
+            photos.length === 1 ? (
+              <Gallery
+                variant="single"
+                eagerFirst
+                class="aspect-[4/3] md:aspect-[16/10]"
+                images={[{ src: photos[0], alt: `${plan.title}, foto 1` }]}
               />
-            ))
+            ) : (
+              <Gallery
+                eagerFirst
+                label={`Fotos de ${plan.title}`}
+                images={photos.map((src, idx) => ({ src, alt: `${plan.title}, foto ${idx + 1}` }))}
+              />
+            )
           }
           {
             plan.video && (
-              <div class="bg-muted aspect-[9/16] overflow-hidden rounded-lg">
+              <div class="bg-muted aspect-[9/16] w-full max-w-xs overflow-hidden rounded-lg">
                 <video
                   src={plan.video}
                   autoplay
@@ -143,8 +148,6 @@ const crumbLink =
     </div>
   </div>
 </section>
-
-<PhotoLightbox />
 
 <script>
   import '../../scripts/reveal';

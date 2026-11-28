@@ -1,49 +1,15 @@
 ---
+import Gallery from '../gallery/Gallery.astro';
+
 interface Props {
   photos: string[];
   altPrefix: string;
 }
 
 const { photos, altPrefix } = Astro.props;
-// Asymmetric rhythm: every third photo is tall, the rest are landscape.
-const shapes = ['aspect-[4/5]', 'aspect-[4/3]', 'aspect-[4/3]'];
 ---
 
-<!-- Mobile: horizontal snap row. Desktop: asymmetric column grid. -->
-<div
-  class="photo-strip -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-5 pb-2 md:mx-0 md:block md:columns-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0"
-  role="region"
-  aria-label={`Fotos de ${altPrefix}`}
-  tabindex="0"
->
-  {
-    photos.map((photo, index) => (
-      <div
-        class={`bg-muted w-[80%] shrink-0 snap-center overflow-hidden rounded-lg md:mb-4 md:w-auto md:break-inside-avoid ${shapes[index % 3]}`}
-      >
-        <img
-          src={photo}
-          alt={`${altPrefix}, foto ${index + 1}`}
-          width="1000"
-          height="750"
-          loading="lazy"
-          decoding="async"
-          class="h-full w-full object-cover"
-        />
-      </div>
-    ))
-  }
-</div>
-
-<style>
-  .photo-strip {
-    scrollbar-width: none;
-  }
-  .photo-strip::-webkit-scrollbar {
-    display: none;
-  }
-  .photo-strip:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-</style>
+<Gallery
+  label={`Fotos de ${altPrefix}`}
+  images={photos.map((src, i) => ({ src, alt: `${altPrefix}, foto ${i + 1}` }))}
+/>
