@@ -28,3 +28,7 @@ pnpm-debug.log*
 
 # client requirements / scratch
 temp/
+
+# skill registry (local cache)
+.atl/.skill-registry.cache.json
+.atl/skill-registry.md
