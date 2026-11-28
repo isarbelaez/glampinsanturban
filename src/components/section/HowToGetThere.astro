@@ -1,43 +1,59 @@
 ---
 import { MapComponent } from '../shared/MapComponent.tsx';
+import Section from '../layout/Section.astro';
 import LinkButton from '../ui/LinkButton.astro';
 ---
 
-<section id="como-llegar" class="bg-secondary relative h-[800px] overflow-hidden md:h-[600px]">
-  <div class="absolute inset-0 z-0">
-    <MapComponent client:visible />
-  </div>
+<Section id="como-llegar" tone="ink">
+  <div class="grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
+    <div>
+      <p class="text-primary text-sm font-semibold tracking-wide uppercase">Cómo llegar</p>
+      <h2
+        class="font-display mt-3 text-3xl leading-[1.1] font-semibold tracking-tight text-balance md:text-5xl"
+      >
+        A solo 1:30 horas de Bucaramanga
+      </h2>
+      <p class="text-secondary-foreground/80 mt-4 max-w-[46ch] text-base leading-relaxed md:text-lg">
+        Desconéctate en medio de la naturaleza sin ir lejos. Sigue la ruta disfrutando de los
+        hermosos paisajes de la región hasta llegar al corazón del páramo de Santurbán.
+      </p>
 
-  <div
-    class="from-secondary/80 via-secondary/30 pointer-events-none absolute inset-0 z-20 flex flex-col justify-start bg-linear-to-b to-transparent px-5 pt-16 md:max-w-2xl md:justify-center md:bg-linear-to-r md:px-8 md:pt-0 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
-  >
-    <h2
-      class="font-display text-secondary-foreground text-3xl leading-[1.1] font-semibold tracking-tight text-balance md:text-5xl"
+      <dl class="border-secondary-foreground/20 mt-6 flex gap-8 border-t pt-6">
+        <div>
+          <dt class="text-secondary-foreground/70 text-sm">Tiempo en carro</dt>
+          <dd class="font-display mt-1 text-2xl font-semibold">1:30 h</dd>
+        </div>
+        <div>
+          <dt class="text-secondary-foreground/70 text-sm">Distancia por carretera</dt>
+          <dd class="font-display mt-1 text-2xl font-semibold">75 km</dd>
+        </div>
+      </dl>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <LinkButton
+          href="https://www.google.com/maps/dir/?api=1&destination=7.2191149%2C-72.8506305"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Google Maps
+        </LinkButton>
+        <LinkButton
+          href="https://waze.com/ul/hd3k1n4py3"
+          variant="outline-light"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Abrir en Waze
+        </LinkButton>
+      </div>
+    </div>
+
+    <div
+      class="border-secondary-foreground/20 h-80 overflow-hidden rounded-lg border md:h-[28rem]"
+      role="region"
+      aria-label="Mapa de la ruta desde Bucaramanga al glamping"
     >
-      A solo 1:30 horas de <span class="text-primary">Bucaramanga</span>
-    </h2>
-
-    <p class="text-secondary-foreground/80 mt-4 max-w-[46ch] text-base leading-relaxed md:text-lg">
-      Desconéctate en medio de la naturaleza sin ir lejos. Sigue la ruta disfrutando de los hermosos
-      paisajes de la región hasta llegar al corazón del páramo de Santurbán.
-    </p>
-
-    <div class="pointer-events-auto mt-8 flex flex-wrap gap-3">
-      <LinkButton
-        href="https://www.google.com/maps/dir/?api=1&destination=7.2191149%2C-72.8506305"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Google Maps
-      </LinkButton>
-      <LinkButton
-        href="https://waze.com/ul/hd3k1n4py3"
-        variant="outline-light"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Abrir en Waze
-      </LinkButton>
+      <MapComponent client:visible />
     </div>
   </div>
-</section>
+</Section>
