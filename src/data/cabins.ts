@@ -10,6 +10,8 @@ export interface Cabin {
   image: string;
   gallery: string[];
   highlights: string[];
+  /** Recently added cabin: shows a small "Nueva" badge. */
+  isNew?: boolean;
 }
 
 export const cabins: Cabin[] = [
@@ -30,6 +32,7 @@ export const cabins: Cabin[] = [
   },
   {
     slug: 'el-cielo',
+    isNew: true,
     name: 'Cabaña El Cielo',
     tagline: 'La más nueva: madera oscura, ventanal y terraza sobre el páramo.',
     description:

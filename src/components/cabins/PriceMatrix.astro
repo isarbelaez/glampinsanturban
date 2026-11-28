@@ -1,5 +1,6 @@
 ---
 import { cabins } from '../../data/cabins';
+import NewBadge from '../ui/NewBadge.astro';
 import { plansData } from '../../data/plans';
 import { getCabinPrice, formatCop, hasCabinPricing } from '../../lib/pricing';
 
@@ -30,7 +31,14 @@ const rows = plans.map((plan) => {
     <thead>
       <tr>
         <th scope="col">Plan</th>
-        {cabins.map((cabin) => <th scope="col">{cabin.name}</th>)}
+        {
+          cabins.map((cabin) => (
+            <th scope="col">
+              {cabin.name}
+              {cabin.isNew && <NewBadge class="ml-2" />}
+            </th>
+          ))
+        }
       </tr>
     </thead>
     <tbody>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
+import { animate } from 'motion';
 import { asset } from '../../utils/assets';
 
 /**
@@ -40,26 +41,64 @@ export function CinematicExperiences() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
 
+  // Play only videos that are mostly in view. On touch screens there is no hover, so the sound
+  // follows the video that is most visible instead.
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const touch = matchMedia('(hover: none)').matches;
+    const ratios = new Map<HTMLVideoElement, number>();
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           const video = entry.target as HTMLVideoElement;
-          if (entry.isIntersecting) video.play().catch(() => {});
+          ratios.set(video, entry.intersectionRatio);
+          if (reduce) return;
+          if (entry.intersectionRatio >= 0.6) video.play().catch(() => {});
           else video.pause();
         });
+        if (!touch) return;
+        let best = -1;
+        let bestRatio = 0.6;
+        videoRefs.current.forEach((video, index) => {
+          const ratio = video ? (ratios.get(video) ?? 0) : 0;
+          if (ratio >= bestRatio) {
+            bestRatio = ratio;
+            best = index;
+          }
+        });
+        setActiveId(best >= 0 ? experiences[best].id : null);
       },
-      { threshold: 0.6 }
+      { threshold: [0, 0.25, 0.5, 0.6, 0.75, 1] }
     );
     videoRefs.current.forEach((video) => video && observer.observe(video));
     return () => observer.disconnect();
   }, []);
 
+  // Crossfade: the active video fades in while the previous one fades out.
   useEffect(() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fades: Array<{ stop: () => void }> = [];
     videoRefs.current.forEach((video, index) => {
-      if (video) video.muted = !(soundOn && activeId === experiences[index].id);
+      if (!video) return;
+      if (!soundOn) {
+        video.muted = true;
+        return;
+      }
+      // Unmute from silence so a video that is not active never blips on.
+      if (video.muted) video.volume = 0;
+      video.muted = false;
+      const target = activeId === experiences[index].id ? 1 : 0;
+      fades.push(
+        animate(video.volume, target, {
+          duration: reduce ? 0 : 0.5,
+          ease: 'easeInOut',
+          onUpdate: (value) => {
+            video.volume = Math.min(1, Math.max(0, value));
+          },
+        })
+      );
     });
+    return () => fades.forEach((fade) => fade.stop());
   }, [soundOn, activeId]);
 
   return (

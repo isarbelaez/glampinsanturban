@@ -1,5 +1,6 @@
 ---
 import StayCarousel from './StayCarousel.astro';
+import NewBadge from '../ui/NewBadge.astro';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
   cta?: string;
   ctaLabel?: string;
   transitionName?: string;
+  /** Show the small "Nueva" badge next to the title. */
+  isNew?: boolean;
   aspect?: string;
   class?: string;
 }
@@ -41,6 +44,7 @@ const {
   cta = 'Ver detalles',
   ctaLabel,
   transitionName,
+  isNew,
   aspect,
   class: className,
 } = Astro.props;
@@ -56,8 +60,15 @@ const {
 
   <div class="flex flex-1 flex-col gap-4 px-3 pb-3">
     <div>
-      <h3 class="font-display text-2xl font-semibold tracking-tight text-balance">{title}</h3>
-      {subtitle && <p class="text-muted-foreground mt-1 line-clamp-2 text-base leading-snug">{subtitle}</p>}
+      <h3 class="font-display text-2xl font-semibold tracking-tight text-balance">
+        {title}
+        {isNew && <NewBadge class="ml-2" />}
+      </h3>
+      {
+        subtitle && (
+          <p class="text-muted-foreground mt-1 line-clamp-2 text-base leading-snug">{subtitle}</p>
+        )
+      }
     </div>
 
     {facts && <p class="text-sm font-medium">{facts}</p>}

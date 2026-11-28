@@ -1,6 +1,7 @@
 ---
 import { asset } from '../utils/assets';
 import LinkButton from './ui/LinkButton.astro';
+import { siWhatsapp, siInstagram, siFacebook } from 'simple-icons';
 
 const base = import.meta.env.BASE_URL;
 
@@ -25,9 +26,14 @@ const contactLinks = [
   {
     name: 'WhatsApp',
     href: 'https://api.whatsapp.com/send?phone=17869097263',
+    icon: siWhatsapp,
   },
-  { name: 'Instagram', href: 'https://www.instagram.com/glampingsanturban/' },
-  { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=100063774896366' },
+  { name: 'Instagram', href: 'https://www.instagram.com/glampingsanturban/', icon: siInstagram },
+  {
+    name: 'Facebook',
+    href: 'https://www.facebook.com/profile.php?id=100063774896366',
+    icon: siFacebook,
+  },
 ];
 
 const linkClass =
@@ -88,20 +94,34 @@ const linkClass =
           {
             contactLinks.map((link) => (
               <li>
-                <a href={link.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={`${linkClass} gap-3`}
+                >
+                  <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-white">
+                    <svg
+                      viewBox="0 0 24 24"
+                      class="size-5"
+                      fill={`#${link.icon.hex}`}
+                      aria-hidden="true"
+                    >
+                      <path d={link.icon.path} />
+                    </svg>
+                  </span>
                   {link.name}
                 </a>
               </li>
             ))
           }
-          <li class="text-secondary-foreground/75 flex min-h-11 items-center">
-            [PLACEHOLDER] Correo y teléfono de contacto
-          </li>
         </ul>
       </nav>
     </div>
 
-    <p class="border-secondary-foreground/15 text-secondary-foreground/60 mt-12 border-t pt-6 text-sm">
+    <p
+      class="border-secondary-foreground/15 text-secondary-foreground/60 mt-12 border-t pt-6 text-sm"
+    >
       © Hecho por Isabella Arbelaez
     </p>
   </div>
