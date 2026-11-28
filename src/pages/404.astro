@@ -1,15 +1,31 @@
 ---
-import { Button } from '@/components/ui/button';
 import Layout from '@/layouts/Layout.astro';
+import Navbar from '@/components/Navbar.astro';
+import Section from '@/components/layout/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout title="Página no encontrada" description="Esta página no existe.">
-  <main id="main-content" class="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-    <h1 class="text-muted text-8xl font-bold">404</h1>
-    <h2 class="text-foreground mt-4 text-2xl font-semibold">Página no encontrada</h2>
-    <p class="text-muted-foreground mt-2">La página que buscas no existe o fue movida.</p>
-    <a href={import.meta.env.BASE_URL}>
-      <Button> Volver al inicio </Button>
-    </a>
+  <Navbar />
+  <main id="main-content">
+    <Section tone="ink" className="flex min-h-svh items-center">
+      <div class="w-full">
+        <SectionHeading
+          as="h1"
+          onInk
+          title="Esta página no existe"
+          intro="La dirección que buscas no existe o fue movida."
+        />
+        <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+          <LinkButton href={base} size="lg">Volver al inicio</LinkButton>
+          <LinkButton href={`${base}#cabanas`} variant="outline-light" size="lg">
+            Ver cabañas
+          </LinkButton>
+        </div>
+      </div>
+    </Section>
   </main>
 </Layout>

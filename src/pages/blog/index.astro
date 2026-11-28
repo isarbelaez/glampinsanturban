@@ -1,48 +1,65 @@
 ---
-import { Badge } from '@/components/ui/badge';
 import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import Section from '../../components/layout/Section.astro';
+import SectionHeading from '../../components/ui/SectionHeading.astro';
+import { asset } from '../../utils/assets';
 import { getCollection } from 'astro:content';
 
 const posts = await getCollection('blog', ({ data }) => !data.draft);
 const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const base = import.meta.env.BASE_URL;
+const fallbackImage = asset('/images/paisaje.webp');
 ---
 
-<Layout title="Blog" description="Todos los artículos y posts de glampinglean">
-  <main id="main-content" class="mx-auto max-w-4xl px-4 py-16">
-    <h1 class="mb-8 text-4xl font-bold tracking-tight">Blog</h1>
+<Layout title="Blog" description="Artículos de Glamping Santurbán">
+  <Navbar />
+  <main id="main-content">
+    <Section className="pt-32 md:pt-40">
+      <SectionHeading as="h1" title="Blog" className="mb-12" />
 
-    {sortedPosts.length === 0 && <p class="text-gray-500">No hay posts publicados aún.</p>}
-
-    <ul class="space-y-8">
       {
-        sortedPosts.map((post) => (
-          <li class="border-b border-gray-200 pb-8 dark:border-gray-800">
-            <a href={`/blog/${post.id}/`} class="group block">
-              <time
-                datetime={post.data.pubDate.toISOString()}
-                class="text-sm text-gray-500 dark:text-gray-400"
-              >
-                {post.data.pubDate.toLocaleDateString('es-ES', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </time>
-              <h2 class="mt-1 text-2xl font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                {post.data.title}
-              </h2>
-              <p class="mt-2 text-gray-600 dark:text-gray-400">{post.data.description}</p>
-              {post.data.tags.length > 0 && (
-                <div class="mt-3 flex flex-wrap gap-2">
-                  {post.data.tags.map((tag) => (
-                    <Badge>#{tag}</Badge>
-                  ))}
-                </div>
-              )}
-            </a>
-          </li>
-        ))
+        sortedPosts.length === 0 ? (
+          <p class="text-muted-foreground">No hay posts publicados aún.</p>
+        ) : (
+          <ul data-reveal-group class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {sortedPosts.map((post) => (
+              <li data-reveal>
+                <a href={`${base}blog/${post.id}/`} class="group block">
+                  <img
+                    src={post.data.heroImage ? asset(post.data.heroImage) : fallbackImage}
+                    alt=""
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[4/3] w-full rounded-lg object-cover"
+                  />
+                  <time
+                    datetime={post.data.pubDate.toISOString()}
+                    class="text-muted-foreground mt-4 block text-sm"
+                  >
+                    {post.data.pubDate.toLocaleDateString('es-CO', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
+                  </time>
+                  <h2 class="font-display group-hover:text-link mt-1 text-2xl font-semibold transition-colors duration-200">
+                    {post.data.title}
+                  </h2>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
       }
-    </ul>
+    </Section>
   </main>
+  <Footer />
 </Layout>
+
+<script>
+  import '../../scripts/reveal';
+</script>
