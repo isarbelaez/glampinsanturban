@@ -102,11 +102,11 @@ export const plansData: Plan[] = [
       'Despierta con la vista más privilegiada del glamping, donde el espejo de agua de la laguna refleja la paz que vienes a buscar.',
     accommodationSummary:
       'El alojamiento cuenta con una cabaña exclusiva frente a la laguna, balcón privado, ventanales de piso a techo y acceso directo a los senderos de agua.',
-    features: ['wifi', 'Laguna', 'desayuno', 'almuerzo', 'cena', 'fogata'],
+    features: ['wifi', 'Laguna', 'desayuno', 'almuerzo', 'fogata'],
     includes: [
       'Ubicación privilegiada frente a la laguna',
       'Recorrido guiado por el páramo',
-      'Pensión completa (Desayuno, Almuerzo y Cena)',
+      'Desayuno típico y almuerzo a la carta',
       'Fogata nocturna frente al agua',
       'Servicio de guía bilingüe opcional',
     ],
@@ -126,16 +126,16 @@ export const plansData: Plan[] = [
     ],
     description: 'Disfruta un día de descanso en nuestra cabaña con una vista hermosa.',
     details:
-      'Un merecido descanso de la rutina, una pasadía con desayuno de inluido, almuerzo, fogata y masmelos, son de lunes a jueves de 8 am a 6pm',
+      'Un merecido descanso de la rutina: pasadía con uso del glamping, almuerzo, fogata, chocolates y masmelos. Disponible de lunes a jueves, de 8 am a 6 pm. Valor por pareja.',
     includesDescription:
       'La opción ideal para aventureros y amantes del trekking que buscan un refugio acogedor tras explorar los senderos de Santurbán.',
     accommodationSummary:
       'Incluye una habitación funcional y cálida con vista a la montaña, zona de hamacas para el descanso y cercanía a los principales senderos ecológicos.',
-    features: ['wifi', 'desayuno', 'fogata'],
+    features: ['wifi', 'almuerzo', 'fogata', 'chocolates'],
     includes: [
       'Cabaña con vista panorámica',
-      'Desayuno tradicional incluido',
-      'Fogata privada bajo las estrellas',
+      'Almuerzo incluido',
+      'Fogata privada, chocolates y masmelos',
       'Acceso a senderos privados',
       'Zona de relajación y hamacas',
     ],
@@ -155,14 +155,15 @@ export const plansData: Plan[] = [
     ],
     description: 'Disfruta una velada romántica con la persona que amas.',
     details:
-      'La escapada perfecta para compartir en pareja. Sorprende a tu ser amado con una velada inolvidable que incluye una botella de vino seleccionada y una fogata privada. Déjate maravillar por la exclusividad de nuestras cabañas de lujo y el impresionante paisaje. Incluye desayuno.',
+      'La escapada perfecta para compartir en pareja. Sorprende a tu ser amado con una velada inolvidable que incluye cena, una botella de vino seleccionada y una fogata privada. Déjate maravillar por la exclusividad de nuestras cabañas de lujo y el impresionante paisaje. Incluye desayuno.',
     includesDescription:
       'Exclusividad y lujo se fusionan en este plan diseñado para quienes desean lo mejor de la gastronomía y el confort en las alturas.',
     accommodationSummary:
       'Alojamiento premium en cabaña de lujo con mini-bar, cava de vinos, tina de hidromasaje (según disponibilidad) y servicio a la habitación personalizado.',
-    features: ['wifi', 'desayuno', 'vino', 'Fogata'],
+    features: ['wifi', 'desayuno', 'cena', 'vino', 'Fogata'],
     includes: [
       'Noche en cabaña de lujo',
+      'Cena para dos',
       'Botella de vino seleccionada',
       'Fogata especial para parejas',
       'Desayuno buffet al día siguiente',
