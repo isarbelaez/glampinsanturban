@@ -3,14 +3,14 @@ import { asset } from '../utils/assets';
 import { cabins } from '../data/cabins';
 
 const base = import.meta.env.BASE_URL;
-const heroImage = asset('/images/adelante.webp');
+const heroImage = asset('/images/el-cielo/cielo-7.webp');
 const field =
   'h-12 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring';
 const label = 'mb-1.5 block text-xs font-medium text-muted-foreground';
 ---
 
 <section class="relative">
-  <div class="bg-secondary relative flex min-h-[100dvh] items-end overflow-hidden">
+  <div class="bg-secondary relative flex min-h-[calc(100dvh-6rem)] items-end overflow-hidden">
     <img
       src={heroImage}
       alt="Glamping en el páramo de Santurbán al atardecer"
