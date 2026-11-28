@@ -1,365 +1,151 @@
 ---
 import type { Plan } from '../../data/plans';
-import { Button } from '../ui/button';
-import { cabins } from '../../data/cabins';
-import { formatCop, getCabinPrice, hasCabinPricing } from '../../lib/pricing';
-import pkg from 'lucide-react';
-const {
-  Wifi,
-  WavesHorizontal: Jacuzzi,
-  Coffee,
-  Flame,
-  Check,
-  Wine,
-  Utensils,
-  UtensilsCrossed,
-  Sparkles,
-  Droplets,
-  Gift,
-  BedDouble,
-  Bed,
-  Bath,
-  Tv,
-  Thermometer,
-} = pkg;
+import GalleryTile from '../plans/GalleryTile.astro';
+import PhotoLightbox from '../plans/PhotoLightbox.astro';
+import PlanPricePanel from '../plans/PlanPricePanel.astro';
+import { Check, getFeatureIcon } from '../plans/featureIcons';
 
 interface Props {
   plan: Plan;
 }
 
 const { plan } = Astro.props;
-
-const iconMap: Record<string, any> = {
-  wifi: Wifi,
-  jacuzzi: Jacuzzi,
-  desayuno: Coffee,
-  fogata: Flame,
-  vino: Wine,
-  almuerzo: Utensils,
-  cena: UtensilsCrossed,
-  decoración: Sparkles,
-  decoracion: Sparkles,
-  laguna: Droplets,
-  chocolates: Gift,
-  masmelos: Flame,
-  'cama doble': BedDouble,
-  camas: Bed,
-  'baño privado': Bath,
-  TV: Tv,
-  calefactor: Thermometer,
-};
+const base = import.meta.env.BASE_URL;
+const photos = plan.category === 'hostal' ? plan.gallery.slice(0, 1) : plan.gallery || [];
+const crumbLink =
+  'hover:text-foreground inline-flex min-h-11 items-center underline-offset-4 hover:underline';
 ---
 
-<section class="bg-background pt-32 pb-24">
-  <div class="container mx-auto px-4 md:px-6">
-    <!-- Title & Horizontal Rectangle Summary -->
-    <div class="mb-12">
-      <h1 class="text-foreground mb-8 font-display text-4xl font-bold md:text-5xl lg:text-6xl">
-        {plan.title}
-      </h1>
+<section class="bg-background pt-28 pb-16 md:pt-32 md:pb-24">
+  <div class="container mx-auto px-5 md:px-8" data-reveal-group>
+    <nav aria-label="Migas de pan" class="text-muted-foreground mb-8 text-sm" data-reveal>
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href={base} class={crumbLink}>Inicio</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href={`${base}experiencias/`} class={crumbLink}>Planes</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-foreground">{plan.title}</li>
+      </ol>
+    </nav>
 
-      <div class="bg-card inline-block rounded-xl border border-black/5 p-4 shadow-sm">
-        <div class="flex flex-wrap items-center gap-6">
-          {
-            (plan.features || []).map((feature) => {
-              const Icon = iconMap[feature.toLowerCase()] || iconMap[feature] || Check;
-              return (
-                <div class="flex items-center gap-2.5">
-                  <div class="text-primary">
-                    <Icon size={18} />
-                  </div>
-                  <span class="text-foreground/70 text-[10px] font-bold tracking-wider uppercase">
-                    {feature}
-                  </span>
-                </div>
-              );
-            })
-          }
-        </div>
-      </div>
-    </div>
-
-    <!-- Gallery & Sticky Sidebar -->
-    <div class="mt-12 grid grid-cols-1 items-start gap-12 lg:grid-cols-3">
-      <!-- Gallery & Details (Left) -->
-      <div class="space-y-12 lg:col-span-2">
-        <!-- Main Description -->
-        <div class="prose prose-slate max-w-none">
-          <h2 class="text-foreground mb-6 font-display text-3xl font-bold">Sobre la experiencia</h2>
-          <p class="text-foreground/70 mb-8 text-lg leading-relaxed">
+    <div class="grid items-start gap-12 lg:grid-cols-3">
+      <div class="space-y-14 lg:col-span-2">
+        <header data-reveal>
+          <h1
+            class="font-display text-4xl leading-[1.05] font-semibold tracking-tight text-balance md:text-6xl"
+          >
+            {plan.title}
+          </h1>
+          <p class="text-muted-foreground mt-5 max-w-[60ch] text-base leading-relaxed md:text-lg">
             {plan.details}
           </p>
+          <ul class="mt-6 flex flex-wrap gap-2">
+            {
+              (plan.features || []).map((feature) => {
+                const Icon = getFeatureIcon(feature) || Check;
+                return (
+                  <li class="bg-muted inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-sm">
+                    <Icon size={16} class="text-link" aria-hidden="true" />
+                    <span class="capitalize">{feature}</span>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </header>
 
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2" data-reveal>
+          {
+            photos.map((img, idx) => (
+              <GalleryTile
+                src={img}
+                alt={`${plan.title}, foto ${idx + 1}`}
+                eager={idx === 0}
+                class={idx === 0 ? 'aspect-[4/3] md:col-span-2 md:aspect-[16/10]' : 'aspect-[4/3]'}
+              />
+            ))
+          }
+          {
+            plan.video && (
+              <div class="bg-muted aspect-[9/16] overflow-hidden rounded-lg">
+                <video
+                  src={plan.video}
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  preload="metadata"
+                  width="360"
+                  height="640"
+                  aria-hidden="true"
+                  class="h-full w-full object-cover"
+                />
+              </div>
+            )
+          }
+        </div>
+
+        <section aria-labelledby="incluye-title" data-reveal>
+          <h2
+            id="incluye-title"
+            class="font-display text-3xl font-semibold tracking-tight md:text-4xl"
+          >
+            Qué incluye
+          </h2>
+          {
+            plan.includesDescription && (
+              <p class="text-muted-foreground mt-4 max-w-[60ch] text-base leading-relaxed md:text-lg">
+                {plan.includesDescription}
+              </p>
+            )
+          }
+          <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+            {
+              plan.includes.map((item) => (
+                <li class="bg-card border-border flex items-start gap-3 rounded-lg border p-4 text-base">
+                  <Check size={20} class="text-link mt-0.5 shrink-0" aria-hidden="true" />
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+          {
+            plan.accommodationSummary && (
+              <p class="text-muted-foreground mt-6 max-w-[60ch] text-base leading-relaxed">
+                {plan.accommodationSummary}
+              </p>
+            )
+          }
           {
             plan.pricingTable && (
-              <div class="bg-card my-8 max-w-md overflow-hidden rounded-2xl border border-black/5 p-6 shadow-lg">
-                <h3 class="text-foreground mb-4 flex items-center gap-2 font-display text-xl font-bold">
-                  <span class="bg-primary/10 text-primary flex items-center justify-center rounded-lg p-1.5">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <>
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                        <circle cx="9" cy="7" r="4" />
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                      </>
-                    </svg>
-                  </span>
-                  Tarifas por Ocupación
-                </h3>
-                <div class="divide-y divide-black/5">
+              <div class="bg-card border-border mt-8 max-w-md rounded-lg border p-6">
+                <h3 class="font-display text-xl font-semibold">Tarifas por ocupación</h3>
+                <dl class="divide-border mt-3 divide-y">
                   {plan.pricingTable.map((item) => (
-                    <div class="flex items-center justify-between py-3">
-                      <span class="text-foreground/80 font-medium">{item.guests}</span>
-                      <span class="text-primary text-lg font-bold">
+                    <div class="flex items-center justify-between gap-4 py-3">
+                      <dt>{item.guests}</dt>
+                      <dd class="font-display text-lg font-semibold">
                         {item.price}{' '}
-                        <span class="text-foreground/50 text-xs font-normal">/ noche</span>
-                      </span>
+                        <span class="text-muted-foreground text-xs font-normal">por noche</span>
+                      </dd>
                     </div>
                   ))}
-                </div>
+                </dl>
               </div>
             )
           }
-        </div>
-
-        <!-- Gallery -->
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {
-            plan.category === 'hostal' ? (
-              <>
-                {/* Hostal Layout: Horizontal Image + Vertical Video */}
-                <div class="aspect-video overflow-hidden rounded-xl bg-white/5 md:aspect-auto">
-                  <button
-                    type="button"
-                    data-lightbox-src={plan.gallery[0]}
-                    data-lightbox-alt={`${plan.title} foto`}
-                    aria-label={`Ampliar foto de ${plan.title}`}
-                    class="block h-full w-full cursor-zoom-in"
-                  >
-                    <img
-                      src={plan.gallery[0]}
-                      alt={`${plan.title} foto`}
-                      width="1200"
-                      height="800"
-                      loading="lazy"
-                      decoding="async"
-                      class="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                    />
-                  </button>
-                </div>
-                {plan.video && (
-                  <div class="aspect-[9/16] overflow-hidden rounded-xl bg-white/5">
-                    <video
-                      src={plan.video}
-                      autoplay
-                      loop
-                      muted
-                      playsinline
-                      loading="lazy"
-                      preload="metadata"
-                      width="360"
-                      height="640"
-                      aria-hidden="true"
-                      class="h-full w-full object-cover"
-                    />
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                {/* Glamping Layout: Standard Grid */}
-                {(plan.gallery || []).map((img, idx) => (
-                  <div
-                    class={`bg-card overflow-hidden rounded-xl ${idx === 0 ? 'row-span-2 aspect-[3/4] md:aspect-[4/5]' : 'aspect-video'}`}
-                  >
-                    <button
-                      type="button"
-                      data-lightbox-src={img}
-                      data-lightbox-alt={`${plan.title} foto ${idx + 1}`}
-                      aria-label={`Ampliar foto ${idx + 1} de ${plan.title}`}
-                      class="block h-full w-full cursor-zoom-in"
-                    >
-                      <img
-                        src={img}
-                        alt={`${plan.title} foto ${idx + 1}`}
-                        width="1200"
-                        height="800"
-                        loading="lazy"
-                        decoding="async"
-                        class="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                      />
-                    </button>
-                  </div>
-                ))}
-                {plan.video && (
-                  <div class="bg-card aspect-[9/16] overflow-hidden rounded-xl md:row-span-2">
-                    <video
-                      src={plan.video}
-                      autoplay
-                      loop
-                      muted
-                      playsinline
-                      loading="lazy"
-                      preload="metadata"
-                      width="360"
-                      height="640"
-                      aria-hidden="true"
-                      class="h-full w-full object-cover"
-                    />
-                  </div>
-                )}
-              </>
-            )
-          }
-        </div>
+        </section>
       </div>
 
-      <!-- Floating Price Box (Right, takes 1 column) -->
-      <div class="sticky top-32 lg:col-span-1">
-        <div class="bg-card rounded-2xl border border-black/5 p-8 shadow-xl">
-          {
-            hasCabinPricing(plan.slug) ? (
-              <div class="mb-8">
-                <p class="text-foreground/60 mb-4 text-sm font-medium tracking-wider uppercase">
-                  Precio por noche
-                </p>
-                <ul class="divide-border divide-y">
-                  {cabins.map((cabin) => (
-                    <li class="flex items-center justify-between gap-4 py-3">
-                      <span class="text-foreground/80 text-sm">{cabin.name}</span>
-                      <a
-                        href={`${import.meta.env.BASE_URL}reservar/?cabana=${cabin.slug}&plan=${plan.slug}`}
-                        class="text-foreground hover:text-primary font-display text-xl font-bold transition-colors"
-                        aria-label={`Reservar en ${cabin.name}, ${formatCop(getCabinPrice(plan.slug, cabin.slug)!)} por noche`}
-                      >
-                        {formatCop(getCabinPrice(plan.slug, cabin.slug)!)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <div class="mb-8">
-                <p class="text-foreground/60 mb-2 text-sm font-medium tracking-wider uppercase">
-                  {plan.pricingTable ? 'Precio desde' : 'Precio por noche'}
-                </p>
-                <p
-                  class={`text-foreground font-display font-bold ${plan.pricingTable ? 'text-2xl' : 'text-4xl'}`}
-                >
-                  {plan.price}
-                </p>
-              </div>
-            )
-          }
-
-          <ul class="mb-10 space-y-4 border-b border-black/5 pb-8">
-            <li
-              class="text-foreground/50 flex items-center gap-3 text-xs font-medium tracking-wide uppercase"
-            >
-              <Check size={14} class="text-primary/60" /> Reserva segura
-            </li>
-            <li
-              class="text-foreground/50 flex items-center gap-3 text-xs font-medium tracking-wide uppercase"
-            >
-              <Check size={14} class="text-primary/60" /> Una semana antes para la cancelación
-            </li>
-            <li
-              class="text-foreground/50 flex items-center gap-3 text-xs font-medium tracking-wide uppercase"
-            >
-              <Check size={14} class="text-primary/60" /> Atención 24/7
-            </li>
-          </ul>
-
-          <a
-            href={`https://api.whatsapp.com/send?phone=${plan.whatsapp || '17869097263'}&text=Hola!%20Quiero%20reservar%20el%20plan%20${encodeURIComponent(plan.title)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="block w-full"
-          >
-            <Button
-              variant="outline"
-              className="border-primary text-primary hover:bg-primary/10 h-14 w-full rounded-xl font-bold tracking-wider uppercase transition-all"
-            >
-              Reservar este plan
-            </Button>
-          </a>
-        </div>
-
-        <div
-          class="border-primary/20 bg-primary/5 mt-4 rounded-xl border p-4 text-center shadow-sm"
-        >
-          <p class="text-foreground/80 text-xs leading-relaxed font-medium">
-            <span class="text-primary mb-1 block font-bold">Nota importante:</span>
-            50% del total se debe pagar al momento de la reserva, el importe restante se pagará 1 día(s)
-            antes de la llegada.
-          </p>
-        </div>
+      <div data-reveal>
+        <PlanPricePanel plan={plan} />
       </div>
     </div>
   </div>
 </section>
 
-<!-- Photo lightbox: native modal dialog (light-dismiss via closedby, Esc and back gesture built in) -->
-<dialog
-  id="photo-lightbox"
-  closedby="any"
-  aria-labelledby="photo-lightbox-title"
-  class="m-auto max-h-[92dvh] max-w-[min(96vw,1200px)] overflow-hidden rounded-2xl bg-black p-0 text-white"
->
-  <h1 id="photo-lightbox-title" class="sr-only">Galería de fotos</h1>
-  <form method="dialog" class="absolute top-3 right-3 z-10">
-    <button
-      type="submit"
-      autofocus
-      aria-label="Cerrar galería"
-      class="flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-xl text-white backdrop-blur-md hover:bg-black/80"
-    >
-      <span aria-hidden="true">&times;</span>
-    </button>
-  </form>
-  <img id="photo-lightbox-img" src="" alt="" class="max-h-[92dvh] w-full object-contain" />
-</dialog>
+<PhotoLightbox />
 
 <script>
-  const dialog = document.getElementById('photo-lightbox') as HTMLDialogElement | null;
-  const target = document.getElementById('photo-lightbox-img') as HTMLImageElement | null;
-
-  if (dialog && target) {
-    document.querySelectorAll<HTMLElement>('[data-lightbox-src]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        target.src = trigger.dataset.lightboxSrc ?? '';
-        target.alt = trigger.dataset.lightboxAlt ?? '';
-        dialog.showModal();
-      });
-    });
-
-    // Safari lacks `closedby`: close when both press and release happen outside the dialog box.
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      const outside = (e: PointerEvent) => {
-        const r = dialog.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-      };
-      let pressedOutside = false;
-      dialog.addEventListener('pointerdown', (e) => {
-        pressedOutside = outside(e);
-      });
-      dialog.addEventListener('pointerup', (e) => {
-        if (pressedOutside && outside(e)) dialog.close();
-      });
-    }
-
-    dialog.addEventListener('close', () => {
-      target.removeAttribute('src');
-    });
-  }
+  import '../../scripts/reveal';
 </script>

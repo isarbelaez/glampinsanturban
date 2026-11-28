@@ -1,0 +1,91 @@
+---
+import type { Plan } from '../../data/plans';
+import { cabins } from '../../data/cabins';
+import LinkButton from '../ui/LinkButton.astro';
+import { formatCop, getCabinPrice, hasCabinPricing } from '../../lib/pricing';
+import { Check } from './featureIcons';
+
+interface Props {
+  plan: Plan;
+}
+
+const { plan } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const perCabin = hasCabinPricing(plan.slug);
+const whatsappHref = `https://api.whatsapp.com/send?phone=${plan.whatsapp || '17869097263'}&text=Hola!%20Quiero%20reservar%20el%20plan%20${encodeURIComponent(plan.title)}`;
+const reassurance = [
+  'Reserva segura',
+  'Una semana antes para la cancelación',
+  'Atención 24/7',
+];
+---
+
+<aside
+  id="precios"
+  aria-labelledby="precios-title"
+  class="bg-card border-border scroll-mt-24 rounded-lg border p-6 md:p-8 lg:sticky lg:top-24"
+>
+  <h2 id="precios-title" class="font-display text-2xl font-semibold tracking-tight">
+    {perCabin ? 'Elige tu cabaña' : plan.pricingTable ? 'Precio desde' : 'Precio por noche'}
+  </h2>
+
+  {
+    perCabin ? (
+      <ul class="divide-border mt-4 divide-y">
+        {cabins.map((cabin) => {
+          const price = formatCop(getCabinPrice(plan.slug, cabin.slug)!);
+          return (
+            <li>
+              <a
+                href={`${base}reservar/?cabana=${cabin.slug}&plan=${plan.slug}`}
+                aria-label={`Reservar en ${cabin.name}, ${price} por noche`}
+                class="hover:bg-muted focus-visible:outline-ring -mx-3 flex min-h-14 items-center justify-between gap-4 rounded-md px-3 py-3 transition-colors duration-200 focus-visible:outline-2"
+              >
+                <span class="text-sm">{cabin.name}</span>
+                <span class="text-right">
+                  <span class="font-display block text-xl font-semibold">{price}</span>
+                  <span class="text-muted-foreground block text-xs">por noche</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="mt-4">
+        <span class="font-display text-3xl font-semibold">{plan.price}</span>
+        <span class="text-muted-foreground block text-sm">por noche</span>
+      </p>
+    )
+  }
+
+  {
+    !perCabin && (
+      <LinkButton
+        href={whatsappHref}
+        size="lg"
+        class="mt-6 w-full"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Reservar este plan
+      </LinkButton>
+    )
+  }
+
+  <ul class="border-border mt-6 space-y-3 border-t pt-6">
+    {
+      reassurance.map((item) => (
+        <li class="text-muted-foreground flex items-center gap-3 text-sm">
+          <Check size={16} class="text-link shrink-0" aria-hidden="true" />
+          {item}
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="bg-muted mt-6 rounded-md p-4 text-sm leading-relaxed">
+    <span class="font-semibold">Nota importante:</span> 50% del total se debe pagar al momento de la
+    reserva, el importe restante se pagará 1 día(s) antes de la llegada.
+  </p>
+</aside>
