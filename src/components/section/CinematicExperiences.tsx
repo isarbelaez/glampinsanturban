@@ -6,30 +6,30 @@ import { asset } from '../../utils/assets';
 /**
  * Asymmetric grid of looping video cards. A video plays only while it is mostly in view
  * (and never under prefers-reduced-motion), so only the visible ones decode.
- * Titles use the real service names from the site; confirm the video-to-title mapping with the client.
+ * Titles describe what each video shows (checked frame by frame).
  */
 const experiences = [
   {
-    id: 'fogatas',
-    title: 'Fogatas',
+    id: 'paramo',
+    title: 'El páramo desde las alturas',
     video: '/images/Videos/videouno.mp4',
     layout: 'md:col-span-4',
   },
   {
-    id: 'malla',
-    title: 'Malla Catamarán',
+    id: 'cabanas',
+    title: 'Las cabañas vistas desde el aire',
     video: '/images/Videos/videodos.mp4',
     layout: 'md:col-span-2',
   },
   {
-    id: 'animales',
-    title: 'Animalitos',
+    id: 'hospedajes',
+    title: 'Hostal, camping, glamping y pasadías',
     video: '/images/Videos/videotres.mp4',
     layout: 'md:col-span-2',
   },
   {
-    id: 'gastronomia',
-    title: 'Gastronomía',
+    id: 'pareja',
+    title: 'Un fin de semana en pareja',
     video: '/images/Videos/videocuatro.mp4',
     layout: 'md:col-span-4',
   },
