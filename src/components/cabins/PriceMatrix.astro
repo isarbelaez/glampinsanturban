@@ -1,0 +1,145 @@
+---
+import { cabins } from '../../data/cabins';
+import { plansData } from '../../data/plans';
+import { getCabinPrice, formatCop, hasCabinPricing } from '../../lib/pricing';
+
+const base = import.meta.env.BASE_URL;
+// Plans priced per cabin, in catalogue order.
+const plans = plansData.filter((plan) => hasCabinPricing(plan.slug));
+---
+
+<div
+  tabindex="0"
+  role="region"
+  aria-labelledby="price-matrix-caption"
+  class="matrix-wrapper border-border bg-card rounded-2xl border"
+>
+  <table class="matrix">
+    <caption id="price-matrix-caption" class="sr-only">
+      Precio por noche de cada plan según la cabaña
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Plan</th>
+        {cabins.map((cabin) => <th scope="col">{cabin.name}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        plans.map((plan) => (
+          <tr>
+            <th scope="row">
+              <a href={`${base}planes/${plan.slug}/`}>{plan.title}</a>
+            </th>
+            {cabins.map((cabin) => {
+              const price = getCabinPrice(plan.slug, cabin.slug)!;
+              return (
+                <td data-label={cabin.name}>
+                  <a
+                    href={`${base}reservar/?cabana=${cabin.slug}&plan=${plan.slug}`}
+                    aria-label={`Reservar ${plan.title} en ${cabin.name}, ${formatCop(price)} por noche`}
+                  >
+                    {formatCop(price)}
+                  </a>
+                </td>
+              );
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .matrix-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    container-type: inline-size;
+  }
+  .matrix {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: start;
+  }
+  .matrix thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+  }
+  .matrix th,
+  .matrix td {
+    padding: 1rem 1.25rem;
+    border-block-end: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .matrix thead th {
+    background: var(--card);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .matrix tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--card);
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .matrix tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+  .matrix td a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+  .matrix td a:hover,
+  .matrix td a:focus-visible {
+    text-decoration-color: currentColor;
+  }
+
+  /* Narrow containers: each plan becomes a card, labels injected from data-label. */
+  @container (width < 520px) {
+    .matrix,
+    .matrix thead,
+    .matrix tbody,
+    .matrix tr,
+    .matrix th,
+    .matrix td {
+      display: block;
+    }
+    .matrix thead {
+      display: none;
+    }
+    .matrix tr {
+      border-block-end: 1px solid var(--border);
+      padding-block-end: 0.5rem;
+    }
+    .matrix tbody th {
+      position: static;
+      border-block-end: 0;
+      padding-block-end: 0.25rem;
+    }
+    .matrix td {
+      display: flex;
+      justify-content: space-between;
+      border-block-end: 0;
+      padding-block: 0.35rem;
+    }
+    .matrix td::before {
+      content: attr(data-label);
+      color: var(--muted-foreground);
+      font-size: 0.85rem;
+    }
+  }
+</style>

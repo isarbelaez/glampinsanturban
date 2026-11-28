@@ -1,0 +1,99 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import Services from '../../components/Services.astro';
+import Testimonials from '../../components/Testimonials.astro';
+import PlanCard from '../../components/PlanCard.astro';
+import PhotoStrip from '../../components/cabins/PhotoStrip.astro';
+import { cabins, type Cabin } from '../../data/cabins';
+import { formatCop, getCabinPrice, plansForCabin } from '../../lib/pricing';
+
+export function getStaticPaths() {
+  return cabins.map((cabin) => ({ params: { cabin: cabin.slug }, props: { cabin } }));
+}
+
+const { cabin } = Astro.props as { cabin: Cabin };
+const base = import.meta.env.BASE_URL;
+const plans = plansForCabin(cabin.slug);
+const otherCabin = cabins.find((c) => c.slug !== cabin.slug)!;
+---
+
+<Layout title={cabin.name} description={cabin.tagline}>
+  <Navbar />
+  <main id="main-content">
+    <section class="bg-background pt-40 pb-16">
+      <div class="container mx-auto grid items-center gap-10 px-4 md:px-6 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <h1
+            class="text-foreground font-serif text-4xl leading-tight font-bold tracking-[0.1em] uppercase md:text-5xl"
+          >
+            {cabin.name}
+          </h1>
+          <p class="text-foreground/70 mt-5 max-w-[55ch] text-base leading-relaxed">
+            {cabin.description}
+          </p>
+          <p class="text-foreground/60 mt-3 text-sm">{cabin.highlights.join(', ')}</p>
+          <a
+            href={`${base}reservar/?cabana=${cabin.slug}`}
+            class="bg-primary hover:bg-primary/90 mt-8 inline-flex h-12 items-center rounded-lg px-8 text-sm font-bold tracking-wider whitespace-nowrap text-white uppercase transition-transform active:scale-95"
+          >
+            Reservar
+          </a>
+        </div>
+        <div class="overflow-hidden rounded-2xl lg:col-span-7">
+          <img
+            src={cabin.image}
+            alt={`Exterior de la ${cabin.name}`}
+            width="1200"
+            height="900"
+            fetchpriority="high"
+            decoding="async"
+            style={`view-transition-name: cabin-${cabin.slug}`}
+            class="aspect-[4/3] h-full w-full object-cover"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-background pb-16">
+      <div class="container mx-auto px-4 md:px-6">
+        <PhotoStrip photos={cabin.gallery} altPrefix={cabin.name} />
+      </div>
+    </section>
+
+    <section class="bg-background pb-24" id="planes">
+      <div class="container mx-auto px-4 md:px-6">
+        <h2
+          class="text-foreground mb-10 font-serif text-3xl font-bold tracking-[0.15em] uppercase md:text-4xl"
+        >
+          Planes en {cabin.name}
+        </h2>
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+          {
+            plans.map((plan) => (
+              <PlanCard
+                {...plan}
+                price={formatCop(getCabinPrice(plan.slug, cabin.slug)!)}
+                href={`${base}planes/${plan.slug}/?cabana=${cabin.slug}`}
+              />
+            ))
+          }
+        </div>
+        <p class="text-foreground/70 mt-12 text-sm">
+          ¿Prefieres otra opción?
+          <a
+            href={`${base}cabanas/${otherCabin.slug}/`}
+            class="text-primary font-bold underline underline-offset-4"
+          >
+            Mira la {otherCabin.name}
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <Services />
+    <Testimonials />
+  </main>
+  <Footer />
+</Layout>

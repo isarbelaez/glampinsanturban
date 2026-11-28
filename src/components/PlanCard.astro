@@ -23,11 +23,15 @@ interface Props {
   image: string;
   title: string;
   price: string;
+  /** Prefixes the price with "Desde" when it is the lowest of several cabin prices. */
+  priceFrom?: boolean;
+  href?: string;
   description: string;
   features: string[];
 }
 
-const { slug, image, title, price, description, features } = Astro.props;
+const { slug, image, title, price, priceFrom, href, description, features } = Astro.props;
+const link = href ?? `${import.meta.env.BASE_URL}planes/${slug}/`;
 
 const iconMap: Record<string, any> = {
   wifi: Wifi,
@@ -64,7 +68,7 @@ const iconMap: Record<string, any> = {
     <div
       class="bg-primary absolute top-4 right-4 rounded-full px-3 py-1 text-xs font-bold tracking-wider text-white uppercase"
     >
-      {price} / noche
+      {priceFrom ? 'Desde ' : ''}{price} / noche
     </div>
   </div>
 
@@ -88,7 +92,7 @@ const iconMap: Record<string, any> = {
     </div>
 
     <a
-      href={`${import.meta.env.BASE_URL}planes/${slug}/`}
+      href={link}
       class="bg-primary hover:bg-primary/90 flex h-12 w-full items-center justify-center rounded-lg font-bold tracking-wider text-white uppercase transition-all active:scale-95"
     >
       Ver Detalles

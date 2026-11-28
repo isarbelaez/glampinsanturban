@@ -2,6 +2,7 @@
 import PlanCard from './PlanCard.astro';
 
 import { plansData } from '../data/plans';
+import { getStartingPrice, hasCabinPricing } from '../lib/pricing';
 
 interface Props {
   excludeSlug?: string;
@@ -109,7 +110,11 @@ const plans = [
               data-clone={plan.isClone ? 'true' : 'false'}
             >
               <div class="pointer-events-auto">
-                <PlanCard {...plan} />
+                <PlanCard
+                  {...plan}
+                  price={getStartingPrice(plan)}
+                  priceFrom={hasCabinPricing(plan.slug)}
+                />
               </div>
             </div>
           ))

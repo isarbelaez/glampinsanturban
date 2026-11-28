@@ -1,6 +1,8 @@
 ---
 import type { Plan } from '../../data/plans';
 import { Button } from '../ui/button';
+import { cabins } from '../../data/cabins';
+import { formatCop, getCabinPrice, hasCabinPricing } from '../../lib/pricing';
 import pkg from 'lucide-react';
 const {
   Wifi,
@@ -225,16 +227,40 @@ const iconMap: Record<string, any> = {
       <!-- Floating Price Box (Right, takes 1 column) -->
       <div class="sticky top-32 lg:col-span-1">
         <div class="bg-card rounded-2xl border border-black/5 p-8 shadow-xl">
-          <div class="mb-8">
-            <p class="text-foreground/60 mb-2 text-sm font-medium tracking-wider uppercase">
-              {plan.pricingTable ? 'Precio desde' : 'Precio por noche'}
-            </p>
-            <p
-              class={`text-foreground font-serif font-bold ${plan.pricingTable ? 'text-2xl' : 'text-4xl'}`}
-            >
-              {plan.price}
-            </p>
-          </div>
+          {
+            hasCabinPricing(plan.slug) ? (
+              <div class="mb-8">
+                <p class="text-foreground/60 mb-4 text-sm font-medium tracking-wider uppercase">
+                  Precio por noche
+                </p>
+                <ul class="divide-border divide-y">
+                  {cabins.map((cabin) => (
+                    <li class="flex items-center justify-between gap-4 py-3">
+                      <span class="text-foreground/80 text-sm">{cabin.name}</span>
+                      <a
+                        href={`${import.meta.env.BASE_URL}reservar/?cabana=${cabin.slug}&plan=${plan.slug}`}
+                        class="text-foreground hover:text-primary font-serif text-xl font-bold transition-colors"
+                        aria-label={`Reservar en ${cabin.name}, ${formatCop(getCabinPrice(plan.slug, cabin.slug)!)} por noche`}
+                      >
+                        {formatCop(getCabinPrice(plan.slug, cabin.slug)!)}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div class="mb-8">
+                <p class="text-foreground/60 mb-2 text-sm font-medium tracking-wider uppercase">
+                  {plan.pricingTable ? 'Precio desde' : 'Precio por noche'}
+                </p>
+                <p
+                  class={`text-foreground font-serif font-bold ${plan.pricingTable ? 'text-2xl' : 'text-4xl'}`}
+                >
+                  {plan.price}
+                </p>
+              </div>
+            )
+          }
 
           <ul class="mb-10 space-y-4 border-b border-black/5 pb-8">
             <li
