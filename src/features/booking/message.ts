@@ -41,7 +41,12 @@ export function openWhatsApp(url: string) {
   }
   try {
     const opened = window.open(url, '_blank');
-    if (!opened || opened.closed) window.location.href = url;
+    if (!opened || opened.closed) {
+      window.location.href = url;
+      return;
+    }
+    // Cut the back-reference instead of passing 'noopener', which makes window.open return null.
+    opened.opener = null;
   } catch {
     // Some in-app browsers throw on window.open.
     window.location.href = url;

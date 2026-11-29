@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { plansData } from '@/data/plans';
 import { getCabin } from '@/data/cabins';
 import { WHATSAPP_PHONE, whatsappUrl } from '@/lib/site';
-import { buildBookingMessage } from './message';
+import { buildBookingMessage, openWhatsApp } from './message';
 
 const request = {
   nombre: 'Laura',
@@ -46,5 +46,52 @@ describe('whatsappUrl', () => {
     expect(whatsappUrl('Hola ñandú')).toBe(
       `https://api.whatsapp.com/send?phone=${WHATSAPP_PHONE}&text=Hola%20%C3%B1and%C3%BA`
     );
+  });
+});
+
+describe('openWhatsApp', () => {
+  const url = 'https://api.whatsapp.com/send?phone=1';
+  const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+
+  /** Stubs the browser globals vitest (node) lacks and returns the stubbed window. */
+  const stubBrowser = (userAgent: string, open: () => unknown) => {
+    const win = { open: vi.fn(open), location: { href: 'https://glamping.test/reservar/' } };
+    vi.stubGlobal('window', win);
+    vi.stubGlobal('navigator', { userAgent });
+    return win;
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('opens a new tab on desktop and cuts its opener', () => {
+    const tab = { closed: false, opener: {} as unknown };
+    const win = stubBrowser(DESKTOP_UA, () => tab);
+    openWhatsApp(url);
+    expect(win.open).toHaveBeenCalledWith(url, '_blank');
+    expect(tab.opener).toBeNull();
+    expect(win.location.href).toBe('https://glamping.test/reservar/');
+  });
+
+  it('falls back to this tab when the popup is blocked', () => {
+    const win = stubBrowser(DESKTOP_UA, () => null);
+    openWhatsApp(url);
+    expect(win.location.href).toBe(url);
+  });
+
+  it('falls back to this tab when window.open throws', () => {
+    const win = stubBrowser(DESKTOP_UA, () => {
+      throw new Error('blocked');
+    });
+    openWhatsApp(url);
+    expect(win.location.href).toBe(url);
+  });
+
+  it('navigates in place on phones without opening a popup', () => {
+    const win = stubBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', () => null);
+    openWhatsApp(url);
+    expect(win.open).not.toHaveBeenCalled();
+    expect(win.location.href).toBe(url);
   });
 });

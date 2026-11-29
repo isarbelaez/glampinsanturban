@@ -41,6 +41,12 @@ const jsonLd = {
   ],
 };
 
+// Escape characters that could close the <script> or break JS parsing; the JSON stays valid.
+const safeJsonLd = JSON.stringify(jsonLd).replace(
+  /[<>&\u2028\u2029]/g,
+  (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`
+);
+
 const siteTitle =
   title === 'Glamping Santurbán'
     ? 'Glamping Santurbán | Cabañas en el páramo, Santander'
@@ -89,7 +95,7 @@ const siteTitle =
     <meta name="twitter:image:alt" content={`${title} | Glamping Santurbán`} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL(image, siteUrl)} />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={safeJsonLd} />
   </head>
   <body
     class="bg-background text-foreground selection:bg-primary selection:text-primary-foreground antialiased"

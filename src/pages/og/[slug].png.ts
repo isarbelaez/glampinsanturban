@@ -31,10 +31,21 @@ export const getStaticPaths = (async () => {
 const dataUri = (buffer: Buffer, mime: string) =>
   `data:${mime};base64,${buffer.toString('base64')}`;
 
+const publicDir = path.join(root, 'public');
+
+/** Resolves a public/ path, refusing anything (e.g. `../` in front matter) that escapes public/. */
+const publicFile = (file: string) => {
+  const resolved = path.join(publicDir, file);
+  if (!resolved.startsWith(publicDir + path.sep)) {
+    throw new Error(`OG image path "${file}" resolves outside public/`);
+  }
+  return resolved;
+};
+
 /** Photo behind the text, cropped to the card size. satori reads jpeg and png, not webp. */
 const photoUri = async (photo: string) =>
   dataUri(
-    await sharp(path.join(root, 'public', photo))
+    await sharp(publicFile(photo))
       .resize(WIDTH, HEIGHT, { fit: 'cover' })
       .jpeg({ quality: 82 })
       .toBuffer(),
