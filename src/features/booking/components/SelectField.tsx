@@ -1,4 +1,3 @@
-import React from 'react';
 import { controlClass } from './fieldStyles';
 
 export interface SelectOption {

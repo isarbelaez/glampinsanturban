@@ -29,7 +29,7 @@ const iconSize = size === 'sm' ? 14 : 16;
       const Icon = getFeatureIcon(item) || Check;
       return (
         <li class={cn('bg-muted text-foreground inline-flex items-center', chip)}>
-          <Icon size={iconSize} class="text-link shrink-0" aria-hidden="true" />
+          <Icon size={iconSize} aria-hidden="true" />
           {featureLabel(item)}
         </li>
       );

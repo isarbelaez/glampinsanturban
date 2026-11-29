@@ -3,11 +3,10 @@ import { asset } from '../utils/assets';
 
 interface Props {
   className?: string;
-  size?: string;
   asLink?: boolean;
 }
 
-const { className = '', size = 'text-xl', asLink = true } = Astro.props;
+const { className = '', asLink = true } = Astro.props;
 const logoSrc = asset('/images/logo.png');
 ---
 
@@ -22,9 +21,7 @@ const logoSrc = asset('/images/logo.png');
           <span class="font-display text-xl font-semibold tracking-wide text-current uppercase">
             SANTURBAN
           </span>
-          <span class="font-sans text-xs text-current opacity-80">
-            Glamping
-          </span>
+          <span class="font-sans text-xs text-current opacity-80">Glamping</span>
         </div>
       </div>
     </a>
@@ -37,11 +34,8 @@ const logoSrc = asset('/images/logo.png');
         <span class="font-display text-2xl font-semibold tracking-wide text-current uppercase">
           SANTURBAN
         </span>
-        <span class="font-sans text-sm text-current opacity-80">
-          Glamping
-        </span>
+        <span class="font-sans text-sm text-current opacity-80">Glamping</span>
       </div>
     </div>
   )
 }
-

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useForm, useStore } from '@tanstack/react-form';
+import { useEffect, useState } from 'react';
+import { useForm, useSelector } from '@tanstack/react-form';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import type { DateRange } from 'react-day-picker';
 import { plansData } from '@/data/plans';
@@ -81,9 +81,9 @@ function BookingFormContent({ initialEvents = [] }: BookingFormProps) {
     },
   });
 
-  const values = useStore(form.store, (state) => state.values);
-  const submitted = useStore(form.store, (state) => state.submissionAttempts > 0);
-  const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
+  const values = useSelector(form.store, (state) => state.values);
+  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0);
+  const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);
 
   const selectedPlan = findPlan(values.plan);
   const selectedCabin = getCabin(values.cabana ?? '');
