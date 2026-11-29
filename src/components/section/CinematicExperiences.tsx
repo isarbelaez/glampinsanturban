@@ -23,7 +23,7 @@ const experiences = [
   },
   {
     id: 'hospedajes',
-    title: 'Camping, glamping y pasadías',
+    title: 'Hostal, camping, glamping y pasadías',
     video: '/images/Videos/videotres.mp4',
     layout: 'md:col-span-2',
   },
