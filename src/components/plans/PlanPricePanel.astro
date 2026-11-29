@@ -3,6 +3,7 @@ import type { Plan } from '../../data/plans';
 import { cabins } from '../../data/cabins';
 import LinkButton from '../ui/LinkButton.astro';
 import { formatCop, getCabinPrice, hasCabinPricing } from '../../lib/pricing';
+import { whatsappUrl } from '../../lib/site';
 import { Check } from './featureIcons';
 
 interface Props {
@@ -12,12 +13,8 @@ interface Props {
 const { plan } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const perCabin = hasCabinPricing(plan.slug);
-const whatsappHref = `https://api.whatsapp.com/send?phone=${plan.whatsapp || '17869097263'}&text=Hola!%20Quiero%20reservar%20el%20plan%20${encodeURIComponent(plan.title)}`;
-const reassurance = [
-  'Reserva segura',
-  'Una semana antes para la cancelación',
-  'Atención 24/7',
-];
+const whatsappHref = whatsappUrl(`Hola! Quiero reservar el plan ${plan.title}`);
+const reassurance = ['Reserva segura', 'Una semana antes para la cancelación', 'Atención 24/7'];
 ---
 
 <aside
@@ -77,7 +74,7 @@ const reassurance = [
     {
       reassurance.map((item) => (
         <li class="text-muted-foreground flex items-center gap-3 text-sm">
-          <Check size={16} class="text-link shrink-0" aria-hidden="true" />
+          <Check size={16} aria-hidden="true" />
           {item}
         </li>
       ))
@@ -85,7 +82,7 @@ const reassurance = [
   </ul>
 
   <p class="bg-muted mt-6 rounded-md p-4 text-sm leading-relaxed">
-    <span class="font-semibold">Nota importante:</span> 50% del total se debe pagar al momento de la
-    reserva, el importe restante se pagará 1 día(s) antes de la llegada.
+    <span class="font-semibold">Nota importante:</span> 50% del total se debe pagar al momento de la reserva,
+    el importe restante se pagará 1 día(s) antes de la llegada.
   </p>
 </aside>

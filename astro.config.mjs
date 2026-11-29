@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
@@ -16,6 +16,13 @@ export default defineConfig({
   output: 'static',
 
   integrations: [react(), mdx(), sitemap()],
+
+  env: {
+    schema: {
+      // Private Google Calendar feed with the booked stays. Server secret: never bundled for the client.
+      CALENDAR_ICS_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
   compressHTML: true,
   prefetch: true,
 
@@ -32,9 +39,15 @@ export default defineConfig({
         'react-day-picker',
         'date-fns',
         'date-fns/locale',
-        'react-hook-form',
-        '@hookform/resolvers/zod',
+        '@tanstack/react-form',
+        '@tanstack/react-query',
         'zod',
+        // Imported by every React island (cn(), button variants, shadcn primitives): missing them here
+        // made /reservar/ fail to hydrate in dev, leaving the one-month server render on desktop.
+        'clsx',
+        'tailwind-merge',
+        'class-variance-authority',
+        'radix-ui',
         'lucide-react',
         'maplibre-gl',
       ],

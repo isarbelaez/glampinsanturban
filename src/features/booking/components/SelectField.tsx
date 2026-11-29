@@ -1,10 +1,10 @@
-import React from 'react';
-import { ChevronDown } from 'lucide-react';
 import { controlClass } from './fieldStyles';
 
 export interface SelectOption {
   value: string;
   label: string;
+  /** Options that share a group are shown under it (an <optgroup>), in first-seen order. */
+  group?: string;
 }
 
 interface SelectFieldProps {
@@ -16,7 +16,30 @@ interface SelectFieldProps {
   id?: string;
 }
 
-export function SelectField({ value, onChange, options, placeholder, error, id }: SelectFieldProps) {
+const renderOption = (option: SelectOption) => (
+  <option key={option.value} value={option.value}>
+    {option.label}
+  </option>
+);
+
+/** Groups options by their group label, keeping the order in which groups first appear. */
+const groupOptions = (options: SelectOption[]) => {
+  const groups = new Map<string, SelectOption[]>();
+  for (const option of options) {
+    const key = option.group ?? '';
+    groups.set(key, [...(groups.get(key) ?? []), option]);
+  }
+  return [...groups];
+};
+
+export function SelectField({
+  value,
+  onChange,
+  options,
+  placeholder,
+  error,
+  id,
+}: SelectFieldProps) {
   return (
     <div className="relative">
       <select
@@ -25,22 +48,21 @@ export function SelectField({ value, onChange, options, placeholder, error, id }
         aria-describedby={error && id ? `${id}-error` : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={controlClass(error, 'cursor-pointer appearance-none pr-12')}
+        className={controlClass(error, 'select-field')}
       >
         <option value="" disabled>
           {placeholder}
         </option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+        {groupOptions(options).map(([group, items]) =>
+          group ? (
+            <optgroup key={group} label={group}>
+              {items.map(renderOption)}
+            </optgroup>
+          ) : (
+            items.map(renderOption)
+          )
+        )}
       </select>
-      <ChevronDown
-        aria-hidden="true"
-        className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 -translate-y-1/2"
-        size={18}
-      />
     </div>
   );
 }

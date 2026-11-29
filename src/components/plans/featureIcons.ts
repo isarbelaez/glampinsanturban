@@ -20,6 +20,11 @@ const {
   Mountain,
   Trees,
   DoorOpen,
+  Refrigerator,
+  Grid3x3,
+  FlameKindling,
+  Heater,
+  Sofa,
 } = pkg;
 
 /** Single source of truth for plan feature icons (used by PlanCard and PlanDetails). */
@@ -46,13 +51,25 @@ const featureIcons: Record<string, typeof Wifi> = {
   'vista a la montaña': Mountain,
   'interior en madera': Trees,
   'ventanal y terraza': DoorOpen,
+  'nevera minibar': Refrigerator,
+  'smart tv': Tv,
+  'malla catamarán': Grid3x3,
+  fogatero: FlameKindling,
+  chimenea: Heater,
+  'sofá cama': Sofa,
+  comedor: Utensils,
+  cafetera: Coffee,
 };
 
 /** Icon for a feature key, or undefined when the feature has no icon. */
 export const getFeatureIcon = (feature: string) =>
   featureIcons[feature.toLowerCase()] ?? featureIcons[feature];
 
-const accents: Record<string, string> = { calefaccion: 'calefacción', decoracion: 'decoración' };
+const accents: Record<string, string> = {
+  calefaccion: 'calefacción',
+  decoracion: 'decoración',
+  'smart tv': 'smart TV',
+};
 
 /** Display label for a feature key: accents fixed, first letter capitalized. */
 export const featureLabel = (feature: string) => {

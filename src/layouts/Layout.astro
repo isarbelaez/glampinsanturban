@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { ogSlugForPath } from '../data/og';
-import { getSiteUrl } from '../lib/site';
+import { getSiteUrl, WHATSAPP_PHONE } from '../lib/site';
 import { GLAMPING_COORDS } from '../lib/route';
 
 interface Props {
@@ -31,7 +31,7 @@ const jsonLd = {
   description,
   url: siteUrl.href,
   image: new URL(image, siteUrl).href,
-  telephone: '+17869097263',
+  telephone: '+' + WHATSAPP_PHONE,
   geo: { '@type': 'GeoCoordinates', latitude, longitude },
   address: { '@type': 'PostalAddress', addressRegion: 'Santander', addressCountry: 'CO' },
   hasMap: `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`,

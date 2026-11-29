@@ -49,6 +49,25 @@ describe('parseBookingParams', () => {
   });
 
   it('keeps valid values when others are invalid', () => {
-    expect(parseBookingParams('?cabana=el-cielo&personas=99&plan=x')).toEqual({ cabana: 'el-cielo' });
+    expect(parseBookingParams('?cabana=el-cielo&personas=99&plan=x')).toEqual({
+      cabana: 'el-cielo',
+    });
+  });
+});
+
+describe('parseBookingParams home bar stay', () => {
+  it('reads a cabin chosen in the home bar', () => {
+    expect(parseBookingParams('?alojamiento=el-cielo')).toEqual({ cabana: 'el-cielo' });
+  });
+
+  it('reads a hostal room chosen in the home bar as its plan', () => {
+    expect(parseBookingParams('?alojamiento=Habitación-Frailejon')).toEqual({
+      plan: 'Habitación-Frailejon',
+    });
+  });
+
+  it('ignores "Cualquiera" and unknown values', () => {
+    expect(parseBookingParams('?alojamiento=')).toEqual({});
+    expect(parseBookingParams('?alojamiento=santurban')).toEqual({});
   });
 });

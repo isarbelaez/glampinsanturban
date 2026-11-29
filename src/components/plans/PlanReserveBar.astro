@@ -2,6 +2,7 @@
 import type { Plan } from '../../data/plans';
 import LinkButton from '../ui/LinkButton.astro';
 import { getStartingPrice, hasCabinPricing } from '../../lib/pricing';
+import { whatsappUrl } from '../../lib/site';
 
 interface Props {
   plan: Plan;
@@ -9,9 +10,7 @@ interface Props {
 
 const { plan } = Astro.props;
 const perCabin = hasCabinPricing(plan.slug);
-const href = perCabin
-  ? '#precios'
-  : `https://api.whatsapp.com/send?phone=${plan.whatsapp || '17869097263'}&text=Hola!%20Quiero%20reservar%20el%20plan%20${encodeURIComponent(plan.title)}`;
+const href = perCabin ? '#precios' : whatsappUrl(`Hola! Quiero reservar el plan ${plan.title}`);
 const external = perCabin ? {} : { target: '_blank', rel: 'noopener noreferrer' };
 ---
 

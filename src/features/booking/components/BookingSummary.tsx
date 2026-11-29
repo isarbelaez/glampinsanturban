@@ -1,4 +1,3 @@
-import React from 'react';
 import { formatCop } from '@/lib/pricing';
 import type { Cabin } from '@/data/cabins';
 import type { Plan } from '@/data/plans';
@@ -15,7 +14,12 @@ interface SummaryProps {
 
 function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
   return (
-    <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className={primaryButtonClass}>
+    <button
+      type="submit"
+      disabled={isSubmitting}
+      aria-busy={isSubmitting}
+      className={primaryButtonClass}
+    >
       {isSubmitting ? 'Procesando...' : 'Solicitar reserva'}
     </button>
   );
@@ -73,8 +77,8 @@ export function BookingSummary({ cabin, plan, estimate, guests, isSubmitting }: 
         </div>
 
         <p className="text-muted-foreground text-sm">
-          Valor estimado, sujeto a confirmación por WhatsApp. El 50% se paga al reservar y el resto 1
-          día antes de la llegada.
+          Valor estimado, sujeto a confirmación por WhatsApp. El 50% se paga al reservar y el resto
+          1 día antes de la llegada.
         </p>
 
         <div className="hidden lg:block">

@@ -49,3 +49,11 @@ export function getRoomRate(
   const note = tiers.length > 1 ? `Hasta ${last.guests}: ${formatCop(last.amount)}` : undefined;
   return { price: formatCop(first.amount), party: first.guests, note };
 }
+
+/** Most guests a per-party room takes (its largest pricing tier), or undefined for plans without tiers. */
+export function getMaxGuests(plan: Pick<Plan, 'pricingTable'> | undefined): number | undefined {
+  const sizes = (plan?.pricingTable ?? [])
+    .map((tier) => parseInt(tier.guests, 10))
+    .filter(Number.isFinite);
+  return sizes.length ? Math.max(...sizes) : undefined;
+}

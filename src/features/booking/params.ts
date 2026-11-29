@@ -16,8 +16,7 @@ function parseIsoDate(value: string | null): Date | undefined {
   if (!match) return undefined;
   const [year, month, day] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])];
   const date = new Date(year, month, day);
-  const valid =
-    date.getFullYear() === year && date.getMonth() === month && date.getDate() === day;
+  const valid = date.getFullYear() === year && date.getMonth() === month && date.getDate() === day;
   return valid ? date : undefined;
 }
 
@@ -31,6 +30,12 @@ export function parseBookingParams(search: string): BookingParams {
 
   const plan = params.get('plan');
   if (plan && plansData.some((p) => p.slug === plan)) result.plan = plan;
+
+  // The home bar sends one stay choice: a cabin, or a hostal room (which is its own plan).
+  const stay = params.get('alojamiento');
+  if (stay && getCabin(stay)) result.cabana = stay;
+  else if (stay && plansData.some((p) => p.slug === stay && p.category === 'hostal'))
+    result.plan = stay;
 
   const personas = params.get('personas');
   if (personas && /^\d+$/.test(personas)) {
