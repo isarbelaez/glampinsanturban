@@ -10,14 +10,17 @@ interface Props {
 const { overHero = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
+// Stays first (where to sleep), then what to do, then practical info. The logo links home.
 const navLinks = [
-  { name: 'Inicio', href: base },
   { name: 'Cabañas', href: `${base}#cabanas` },
+  { name: 'Hostal', href: `${base}#hostal` },
   { name: 'Planes', href: `${base}#planes` },
   { name: 'Experiencias', href: `${base}experiencias/` },
   { name: 'Ubicación', href: `${base}#como-llegar` },
   { name: 'Nosotros', href: `${base}nosotros/` },
 ];
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) => !href.includes('#') && currentPath.startsWith(href);
 ---
 
 {/* Sentinel: when it leaves the viewport the bar turns solid (no scroll listener). */}
@@ -37,7 +40,8 @@ const navLinks = [
           navLinks.map((link) => (
             <a
               href={link.href}
-              class="rounded-sm py-2 text-sm font-medium opacity-90 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+              aria-current={isCurrent(link.href) ? 'page' : undefined}
+              class="rounded-sm py-2 text-sm font-medium underline-offset-8 opacity-90 aria-[current=page]:underline aria-[current=page]:opacity-100 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
             >
               {link.name}
             </a>
@@ -94,7 +98,8 @@ const navLinks = [
           navLinks.map((link) => (
             <a
               href={link.href}
-              class="mobile-nav-link font-display hover:text-primary border-b border-white/10 py-4 text-2xl font-medium transition-colors"
+              aria-current={isCurrent(link.href) ? 'page' : undefined}
+              class="mobile-nav-link font-display hover:text-primary aria-[current=page]:text-primary border-b border-white/10 py-4 text-2xl font-medium transition-colors"
             >
               {link.name}
             </a>
@@ -115,18 +120,24 @@ const navLinks = [
   const menu = document.getElementById('mobile-menu');
   const overlay = document.getElementById('mobile-menu-overlay');
   const layer = document.getElementById('mobile-layer');
+  let pastHero = false;
+  let menuOpen = false;
 
   // Transparent over the hero, solid after it. IntersectionObserver instead of a scroll listener.
   if (header && sentinel) {
     new IntersectionObserver(
       ([entry]) => {
-        header.dataset.solid = entry.isIntersecting ? 'false' : 'true';
+        pastHero = !entry.isIntersecting;
+        if (!menuOpen) header.dataset.solid = String(pastHero);
       },
       { threshold: 0 }
     ).observe(sentinel);
   }
 
   const setOpen = (open: boolean) => {
+    // A transparent bar over the open panel leaves the logo and close icon floating: keep it solid while open.
+    menuOpen = open;
+    if (header) header.dataset.solid = String(open || pastHero || !sentinel);
     toggle?.classList.toggle('is-active', open);
     toggle?.setAttribute('aria-expanded', String(open));
     toggle?.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
