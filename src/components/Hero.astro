@@ -4,88 +4,105 @@ import { cabins } from '../data/cabins';
 
 const base = import.meta.env.BASE_URL;
 const heroImage = asset('/images/portada.webp');
+// Fields sit on the dark glass bar, so they use light text and the dark color scheme
+// (native date pickers and select menus follow it).
 const field =
-  'h-12 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring';
-const label = 'mb-1.5 block text-xs font-medium text-muted-foreground';
+  'h-12 w-full rounded-md border border-white/15 bg-white/10 px-3 text-sm text-white scheme-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary';
+const label = 'mb-1.5 block text-xs font-medium text-white/75';
 ---
 
-<section class="relative">
-  <div class="bg-secondary relative flex min-h-[72svh] items-end md:min-h-[calc(100dvh-6rem)] overflow-hidden">
-    <img
-      src={heroImage}
-      alt="Cabaña de madera con grandes ventanales al atardecer entre las montañas de Santurbán"
-      class="absolute inset-0 h-full w-full object-cover"
-      width="1920"
-      height="1080"
-      fetchpriority="high"
-      decoding="async"
-    />
-    <div
-      class="from-secondary/85 via-secondary/30 to-secondary/10 absolute inset-0 bg-linear-to-t"
-      aria-hidden="true"
-    >
+<section class="bg-secondary relative">
+  <div class="relative overflow-hidden lg:flex lg:min-h-dvh lg:items-end">
+    {
+      /* Mobile: the photo is its own block and the text sits below it, so the cabin stays visible. */
+    }
+    <div class="relative h-[52svh] lg:absolute lg:inset-0 lg:h-auto">
+      <img
+        src={heroImage}
+        alt="Cabaña de madera con grandes ventanales al atardecer entre las montañas de Santurbán"
+        class="absolute inset-x-0 -top-[12%] h-[112%] w-full object-cover object-[70%_center] lg:inset-0 lg:h-full"
+        width="2400"
+        height="1350"
+        fetchpriority="high"
+        decoding="async"
+      />
+      {
+        /* Scrims: left for the headline, top for the nav, bottom for the booking bar. The cabin on the right stays clear. */
+      }
+      <div
+        class="lg:from-secondary/75 lg:via-secondary/20 absolute inset-0 hidden bg-linear-to-r to-transparent lg:block"
+        aria-hidden="true"
+      >
+      </div>
+      <div
+        class="from-secondary/60 absolute inset-x-0 top-0 h-40 bg-linear-to-b to-transparent"
+        aria-hidden="true"
+      >
+      </div>
+      <div
+        class="from-secondary via-secondary/30 lg:from-secondary/60 absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t lg:h-1/2 to-transparent lg:via-transparent"
+        aria-hidden="true"
+      >
+      </div>
     </div>
 
     <div
-      class="from-secondary/70 absolute inset-x-0 top-0 h-40 bg-linear-to-b to-transparent"
-      aria-hidden="true"
+      class="relative container mx-auto -mt-8 px-5 pb-8 md:px-8 lg:mt-0 lg:w-full lg:pt-28 lg:pb-60"
     >
-    </div>
-
-    <div class="relative container mx-auto px-5 pt-28 pb-36 md:px-8 md:pt-32 md:pb-48">
       <h1
-        class="font-display max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight text-balance text-white md:text-5xl lg:text-6xl"
+        class="font-display max-w-xl text-4xl leading-[1.08] font-semibold tracking-tight text-balance text-white drop-shadow-md md:text-5xl lg:max-w-2xl lg:text-6xl"
       >
         Escapa a la naturaleza sin perder el confort
       </h1>
-      <p class="mt-5 max-w-[46ch] text-base leading-relaxed text-white/85 md:text-lg">
+      <p class="mt-5 max-w-[42ch] text-base leading-relaxed text-white/85 md:text-lg">
         Glamping en el páramo de Santurbán, con cabañas, fogata y planes para descansar de verdad.
       </p>
     </div>
   </div>
 
-  <div class="bg-secondary flow-root">
-    <div class="relative z-10 container mx-auto -mt-24 px-5 md:-mt-20 md:px-8">
-      <form
-        action={`${base}reservar/`}
-        method="get"
-        aria-label="Buscar disponibilidad"
-        class="bg-card border-border grid grid-cols-2 items-end gap-4 rounded-lg border p-5 shadow-lg md:p-6 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]"
+  {/* Mobile: below the photo on the ink ground. Desktop: floats over the bottom of the photo. */}
+  <div
+    class="relative z-10 container mx-auto px-5 pb-10 md:px-8 lg:absolute lg:inset-x-0 lg:bottom-12 lg:pb-0"
+  >
+    <form
+      action={`${base}reservar/`}
+      method="get"
+      aria-label="Buscar disponibilidad"
+      class="bg-secondary/70 grid grid-cols-2 items-end gap-4 rounded-lg border border-white/15 p-5 shadow-xl backdrop-blur-md md:p-6 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]"
+    >
+      <div class="col-span-2 lg:col-span-1">
+        <label for="hero-cabana" class={label}>Cabaña</label>
+        <select id="hero-cabana" name="cabana" class={field}>
+          <option value="">Cualquiera</option>
+          {cabins.map((cabin) => <option value={cabin.slug}>{cabin.name}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="hero-llegada" class={label}>Llegada</label>
+        <input id="hero-llegada" name="llegada" type="date" class={field} />
+      </div>
+      <div>
+        <label for="hero-salida" class={label}>Salida</label>
+        <input id="hero-salida" name="salida" type="date" class={field} />
+      </div>
+      <div>
+        <label for="hero-personas" class={label}>Personas</label>
+        <input
+          id="hero-personas"
+          name="personas"
+          type="number"
+          min="1"
+          max="10"
+          value="2"
+          class={field}
+        />
+      </div>
+      <button
+        type="submit"
+        class="bg-primary text-primary-foreground hover:bg-primary/85 col-span-2 h-12 rounded-md px-7 text-sm font-semibold whitespace-nowrap transition-colors lg:col-span-1"
       >
-        <div class="col-span-2 lg:col-span-1">
-          <label for="hero-cabana" class={label}>Cabaña</label>
-          <select id="hero-cabana" name="cabana" class={field}>
-            <option value="">Cualquiera</option>
-            {cabins.map((cabin) => <option value={cabin.slug}>{cabin.name}</option>)}
-          </select>
-        </div>
-        <div>
-          <label for="hero-llegada" class={label}>Llegada</label>
-          <input id="hero-llegada" name="llegada" type="date" class={field} />
-        </div>
-        <div>
-          <label for="hero-salida" class={label}>Salida</label>
-          <input id="hero-salida" name="salida" type="date" class={field} />
-        </div>
-        <div>
-          <label for="hero-personas" class={label}>Personas</label>
-          <input
-            id="hero-personas"
-            name="personas"
-            type="number"
-            min="1"
-            max="10"
-            value="2"
-            class={field}
-          />
-        </div>
-        <button
-          type="submit"
-          class="bg-primary text-primary-foreground hover:bg-primary/85 col-span-2 h-12 rounded-md px-7 text-sm font-semibold whitespace-nowrap transition-colors lg:col-span-1"
-        >
-          Ver disponibilidad
-        </button>
-      </form>
-    </div>
+        Ver disponibilidad
+      </button>
+    </form>
   </div>
 </section>
