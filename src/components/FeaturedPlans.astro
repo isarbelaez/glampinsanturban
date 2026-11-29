@@ -3,21 +3,26 @@ import PlanCard from './PlanCard.astro';
 import Section from './layout/Section.astro';
 import SectionHeading from './ui/SectionHeading.astro';
 import LinkButton from './ui/LinkButton.astro';
+import FactChips from './ui/FactChips.astro';
 
 import { plansData } from '../data/plans';
 import { getStartingPrice, hasCabinPricing } from '../lib/pricing';
 
 interface Props {
   excludeSlug?: string;
+  /** Lists every glamping plan instead of the first three (used on the full plans page). */
+  showAll?: boolean;
 }
 
-const { excludeSlug } = Astro.props;
+const { excludeSlug, showAll = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
-// Three glamping plans, skipping the one the visitor is already viewing.
-const plans = plansData
-  .filter((plan) => plan.category === 'glamping' && plan.slug !== excludeSlug)
-  .slice(0, 3);
+const available = plansData.filter((plan) => plan.slug !== excludeSlug);
+const glamping = available.filter((plan) => plan.category === 'glamping');
+const plans = showAll ? glamping : glamping.slice(0, 3);
+const hostalRooms = available.filter((plan) => plan.category === 'hostal');
+// Shared spaces every hostal room includes (from the client's room descriptions).
+const hostalPerks = ['Salón con chimenea', 'Juegos de mesa', 'Bicicletas', 'Senderos'];
 ---
 
 <Section id="planes">
@@ -25,7 +30,7 @@ const plans = plansData
     <div data-reveal>
       <SectionHeading
         title={excludeSlug ? 'Otros planes' : 'Elige tu plan'}
-        intro="Cada plan se reserva en cualquiera de nuestras cabañas."
+        intro="Cada plan de glamping se reserva en cualquiera de nuestras cabañas."
       />
     </div>
 
@@ -43,13 +48,48 @@ const plans = plansData
       }
     </ul>
 
-    <div class="mt-10 flex justify-center" data-reveal>
-      <LinkButton href={`${base}experiencias/`} variant="outline" size="lg" class="w-full sm:w-auto">
-        Ver todos los planes
-      </LinkButton>
-    </div>
+    {
+      !showAll && (
+        <div class="mt-10 flex justify-center" data-reveal>
+          <LinkButton
+            href={`${base}experiencias/#planes`}
+            variant="outline"
+            size="lg"
+            class="w-full sm:w-auto"
+          >
+            Ver todos los planes
+          </LinkButton>
+        </div>
+      )
+    }
   </div>
 </Section>
+
+{
+  hostalRooms.length > 0 && (
+    <Section id="hostal" tone="muted" className="scroll-mt-16">
+      <div
+        class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12"
+        data-reveal-group
+      >
+        <div class="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start" data-reveal>
+          <SectionHeading
+            title="Hostal"
+            intro="Habitaciones privadas para grupos y familias, con acceso a las zonas sociales de la finca. Pagas según cuántos son."
+          />
+          <FactChips items={hostalPerks} />
+        </div>
+        <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8">
+          {hostalRooms.map((plan) => (
+            <li data-reveal>
+              <PlanCard {...plan} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+  )
+}
 
 <script>
   import '../scripts/reveal';

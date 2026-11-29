@@ -19,8 +19,9 @@ export async function getStaticPaths() {
 
 const { plan } = Astro.props;
 const others = plansData
-  .filter((p) => p.category === 'glamping' && p.slug !== plan.slug)
+  .filter((p) => p.category === plan.category && p.slug !== plan.slug)
   .slice(0, 3);
+const isHostal = plan.category === 'hostal';
 ---
 
 <Layout title={plan.title} description={plan.description}>
@@ -32,8 +33,10 @@ const others = plansData
       <div data-reveal-group>
         <div data-reveal>
           <SectionHeading
-            title="Otros planes"
-            intro="Cada plan se reserva en cualquiera de nuestras cabañas."
+            title={isHostal ? 'Otras habitaciones del hostal' : 'Otros planes'}
+            intro={isHostal
+              ? 'Habitaciones privadas con acceso a las zonas sociales de la finca.'
+              : 'Cada plan se reserva en cualquiera de nuestras cabañas.'}
           />
         </div>
         <ul class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -3,8 +3,8 @@ import { cn } from '@/lib/utils';
 
 interface Props {
   id?: string;
-  /** sand = default ground, card = white band, ink = dark block with sand text. */
-  tone?: 'sand' | 'card' | 'ink';
+  /** sand = default ground, muted = deeper sand band, card = white band, ink = dark block with sand text. */
+  tone?: 'sand' | 'muted' | 'card' | 'ink';
   /** Vertical rhythm. Use `tight` for dense blocks such as price tables. */
   spacing?: 'default' | 'tight';
   className?: string;
@@ -14,6 +14,7 @@ const { id, tone = 'sand', spacing = 'default', className } = Astro.props;
 
 const tones = {
   sand: 'bg-background text-foreground',
+  muted: 'bg-muted text-foreground',
   card: 'bg-card text-card-foreground',
   ink: 'bg-secondary text-secondary-foreground',
 };
