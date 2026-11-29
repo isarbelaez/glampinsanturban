@@ -215,7 +215,7 @@ export const plansData: Plan[] = [
     category: 'hostal',
     title: 'Habitación vibra Santurban',
     price: '$195.000 (2 personas)',
-    image: asset('/images/vibra.png'),
+    image: asset('/images/vibra-habitacion.webp'),
     gallery: [asset('/images/hostaldos.webp')],
     video: asset('/images/Videos/sala.mp4'),
     description:

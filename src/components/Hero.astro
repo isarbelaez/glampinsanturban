@@ -3,7 +3,8 @@ import { asset } from '../utils/assets';
 import { cabins } from '../data/cabins';
 
 const base = import.meta.env.BASE_URL;
-const heroImage = asset('/images/portada.webp');
+// Back to front. Mobile gets the 1600 px versions (-m) through <picture>.
+const heroLayers = ['fondo', 'cabana', 'vegetacion', 'piedras'];
 // Fields sit on the dark glass bar, so they use light text and the dark color scheme
 // (native date pickers and select menus follow it).
 const field =
@@ -11,21 +12,39 @@ const field =
 const label = 'mb-1.5 block text-xs font-medium text-white/75';
 ---
 
-<section class="bg-secondary relative">
-  <div class="relative overflow-hidden lg:flex lg:min-h-dvh lg:items-end">
+<section id="hero" class="bg-secondary relative">
+  <div class="relative overflow-clip lg:flex lg:min-h-dvh lg:items-end">
     {
       /* Mobile: the photo is its own block and the text sits below it, so the cabin stays visible. */
     }
-    <div class="relative h-[52svh] lg:absolute lg:inset-0 lg:h-auto">
-      <img
-        src={heroImage}
-        alt="Cabaña de madera con grandes ventanales al atardecer entre las montañas de Santurbán"
-        class="absolute inset-x-0 -top-[12%] h-[112%] w-full object-cover object-[70%_center] lg:inset-0 lg:h-full"
-        width="2400"
-        height="1350"
-        fetchpriority="high"
-        decoding="async"
-      />
+    <div class="relative h-[52svh] overflow-clip lg:absolute lg:inset-0 lg:h-auto">
+      {
+        /* The photo split by depth into layers (scripts/hero-layers.py) that move apart on scroll. */
+      }
+      <div
+        id="hero-layers"
+        class="absolute inset-x-0 top-[-12%] h-[112%] lg:inset-0 lg:h-full"
+        role="img"
+        aria-label="Cabaña de madera con grandes ventanales al atardecer entre las montañas de Santurbán"
+      >
+        {
+          heroLayers.map((layer, index) => (
+            <picture>
+              <source media="(max-width: 1023px)" srcset={asset(`/images/hero/${layer}-m.webp`)} />
+              <img
+                src={asset(`/images/hero/${layer}.webp`)}
+                alt=""
+                data-layer={layer}
+                class="absolute inset-0 h-full w-full object-cover object-[70%_center]"
+                width="2400"
+                height="1350"
+                fetchpriority={index < 2 ? 'high' : 'auto'}
+                decoding="async"
+              />
+            </picture>
+          ))
+        }
+      </div>
       {
         /* Scrims: left for the headline, top for the nav, bottom for the booking bar. The cabin on the right stays clear. */
       }
@@ -40,13 +59,14 @@ const label = 'mb-1.5 block text-xs font-medium text-white/75';
       >
       </div>
       <div
-        class="from-secondary via-secondary/30 lg:from-secondary/60 absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t lg:h-1/2 to-transparent lg:via-transparent"
+        class="from-secondary via-secondary/30 lg:from-secondary/60 absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t to-transparent lg:h-1/2 lg:via-transparent"
         aria-hidden="true"
       >
       </div>
     </div>
 
     <div
+      data-hero-copy
       class="relative container mx-auto -mt-8 px-5 pb-8 md:px-8 lg:mt-0 lg:w-full lg:pt-28 lg:pb-60"
     >
       <h1
@@ -106,3 +126,58 @@ const label = 'mb-1.5 block text-xs font-medium text-white/75';
     </form>
   </div>
 </section>
+
+<script>
+  import { animate, scroll } from 'motion';
+
+  // Scroll-linked 2.5D turn: far layers drift and settle, near layers grow from the bottom edge,
+  // like the camera orbiting the cabin. Everything runs on transform/opacity, so where the browser
+  // has ScrollTimeline Motion hands it to the compositor.
+  const hero = document.getElementById('hero');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Respect data-saver: the layers still load, they just do not move.
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    ?.saveData;
+
+  if (hero && !reduce && !saveData) {
+    const desktop = window.matchMedia('(min-width: 1024px)').matches;
+    // Phones get half the travel and no perspective turn: less to paint, same feeling.
+    const k = desktop ? 1 : 0.5;
+    const photo = document.getElementById('hero-layers')?.parentElement ?? hero;
+    // Same function list at both ends, so the browser interpolates each value (from "none" it would not).
+    const pose = (x = 0, y = 0, turn = 0, grow = 0) =>
+      `perspective(1400px) translate(${x * k}%, ${y * k}%) rotateY(${turn}deg) scale(${1 + grow * k})`;
+
+    // [layer, transform origin, end pose]. Every layer starts at rest so they line up exactly.
+    const moves: [string, string, string][] = [
+      ['fondo', '50% 100%', pose(-2, 6, 0, 0.15)],
+      ['cabana', '60% 100%', pose(3, -3, desktop ? -6 : 0, 0.06)],
+      ['vegetacion', '50% 100%', pose(0, 0, 0, 0.1)],
+      ['piedras', '50% 100%', pose(0, 0, 0, 0.2)],
+    ];
+
+    for (const [name, origin, end] of moves) {
+      const el = hero.querySelector<HTMLElement>(`[data-layer="${name}"]`);
+      if (!el) continue;
+      el.style.transformOrigin = origin;
+      // Progress follows the photo block: the whole hero on desktop, only the photo on phones.
+      scroll(animate(el, { transform: [pose(), end] }, { ease: 'linear' }), {
+        target: photo,
+        offset: ['start start', 'end start'],
+      });
+    }
+
+    // The headline leaves first, as in the reference video. On phones it sits below the photo.
+    const copy = hero.querySelector<HTMLElement>('[data-hero-copy]');
+    if (copy && desktop) {
+      scroll(
+        animate(
+          copy,
+          { opacity: [1, 0], transform: ['none', 'translateY(-40px)'] },
+          { ease: 'linear' }
+        ),
+        { target: hero, offset: ['start start', '40% start'] }
+      );
+    }
+  }
+</script>

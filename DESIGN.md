@@ -95,13 +95,14 @@ WhatsApp button uses the WhatsApp green `#25D366` (explicit client request), the
 
 - Sober. Staggered reveal on scroll through `src/scripts/reveal.ts` (`data-reveal-group`, `data-reveal`), 200 ms hovers, shared photo transition between cabin card and cabin page (`view-transition-name`).
 - Animate only `transform` and `opacity`. Everything off under `prefers-reduced-motion`.
-- No infinite loops, no parallax, no `window` scroll listeners.
+- No infinite loops, no `window` scroll listeners. Parallax only in the home hero: the photo is split by depth into 4 layers (`scripts/hero-layers.py`, `public/images/hero/`) driven by `motion` `scroll()` + `animate()` on transform only (native ScrollTimeline where available). Phones get half the travel and no perspective turn; reduced motion and data saver turn it off. Use `overflow-clip`, not `overflow-hidden`, on its ancestors: a hidden overflow becomes the scroll container and freezes the timeline.
 
 ## Accessibility and performance
 
 - Real `button`, `a`, `label` + control. Visible focus. Touch targets at least 44 px.
 - Contrast AA everywhere. Errors start with "Error:" and are linked with `aria-describedby`.
-- Hero image `fetchpriority="high"`, other images lazy with width and height.
+- Hero layers: back two `fetchpriority="high"`, phones get the 1600 px `-m` files through `<picture>`. Other images lazy with width and height. Card carousels load only the first photo; the rest load on hover, touch or focus.
+- Run `node scripts/optimize-images.mjs` after adding photos (caps the long side at 1600 px, re-encodes in place).
 - Follow `modern-web-guidance` guides for each web capability.
 
 ## Content rules
