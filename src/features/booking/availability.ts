@@ -5,8 +5,8 @@ import { fetchBookedEvents, type CalendarEvent } from '@/utils/calendar';
 const REFRESH_MS = 2 * 60 * 1000;
 
 /**
- * Booked stays for the date picker. Starts from the events the page was built with and
- * refetches right away (that data is old by then) and every two minutes after.
+ * Booked stays for the date picker. Starts from the events the server island just rendered,
+ * trusts them for a minute (no refetch on mount) and refreshes every two minutes after.
  */
 export const availabilityQuery = (initialEvents: CalendarEvent[]) =>
   queryOptions({
@@ -19,6 +19,7 @@ export const availabilityQuery = (initialEvents: CalendarEvent[]) =>
       }),
     retry: 1,
     initialData: initialEvents,
-    initialDataUpdatedAt: 0,
+    // The island renders per request, so its data is fresh when the form mounts.
+    staleTime: 60_000,
     refetchInterval: REFRESH_MS,
   });

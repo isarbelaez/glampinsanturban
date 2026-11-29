@@ -2,8 +2,9 @@
 import { BookingForm } from '../../features/booking/BookingForm';
 import { getBookedEvents } from '../../utils/booked-events';
 
-// Booked stays at build time, so the calendar is right on first paint; the form refreshes them.
-const initialEvents = await getBookedEvents();
+// Rendered per request (server:defer), so the calendar is right on first paint; the form
+// refreshes it. Only dates reach the props: event titles are private.
+const initialEvents = (await getBookedEvents()).map(({ start, end }) => ({ start, end }));
 ---
 
 <BookingForm client:load initialEvents={initialEvents} />

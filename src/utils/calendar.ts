@@ -1,19 +1,15 @@
+/** A booked stay. Dates only: event titles are private and never leave the server. */
 export interface CalendarEvent {
   start: Date;
   end: Date;
-  summary: string;
 }
 
 /** Booked stays from our availability endpoint (the calendar feed itself stays on the server). */
 export async function fetchBookedEvents(signal?: AbortSignal): Promise<CalendarEvent[]> {
   const response = await fetch('/api/availability', { signal });
   if (!response.ok) throw new Error(`Availability request failed: ${response.status}`);
-  const data: { start: string; end: string; summary: string }[] = await response.json();
-  return data.map((event) => ({
-    ...event,
-    start: new Date(event.start),
-    end: new Date(event.end),
-  }));
+  const data: { start: string; end: string }[] = await response.json();
+  return data.map((event) => ({ start: new Date(event.start), end: new Date(event.end) }));
 }
 
 /**
