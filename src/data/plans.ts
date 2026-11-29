@@ -102,7 +102,6 @@ export const plansData: Plan[] = [
       'Fogata nocturna frente al agua',
       'Servicio de guía bilingüe opcional',
     ],
-    whatsapp: '17869097263',
   },
   {
     slug: 'plan-paramos',
@@ -131,7 +130,6 @@ export const plansData: Plan[] = [
       'Acceso a senderos privados',
       'Zona de relajación y hamacas',
     ],
-    whatsapp: '17869097263',
   },
   {
     slug: 'plan-noche-de-pareja',
@@ -160,7 +158,6 @@ export const plansData: Plan[] = [
       'Fogata especial para parejas',
       'Desayuno buffet al día siguiente',
     ],
-    whatsapp: '17869097263',
   },
   {
     slug: 'Habitación-Frailejon',
@@ -176,7 +173,6 @@ export const plansData: Plan[] = [
       'Disfruta de la privacidad de una habitación propia dentro de nuestro ambiente de hostal. La combinación perfecta entre economía y tranquilidad, Cómoda habitación ideal para descansar y disfrutar de la tranquilidad de Santurbán, con dos camas semidobles, entrada exterior, parqueadero privado, baño privado con agua caliente, calefactor, Smart TV, WiFi y sofá cama. Puedes hacer uso de zonas sociales, salón familiar super grande con chimenea, juegos de mesa, bicicleta, senderos y mucho más.',
     features: ['wifi', 'cama doble', 'baño privado', 'TV', 'calefactor'],
     includes: ['cama en habitación', 'Desayuno básico', 'Acceso a cocina compartida'],
-    whatsapp: '17869097263',
     pricingTable: [
       { guests: '2 personas', price: '$215.000' },
       { guests: '4 personas', price: '$285.000' },
@@ -200,7 +196,6 @@ export const plansData: Plan[] = [
       'Cabaña con hermosa vista a la montaña y clima espectacular, perfecta para una noche mágica bajo las estrellas.',
     features: ['wifi', 'vista a la montaña'],
     includes: ['Cabaña privada', 'Acceso a zona de fogata'],
-    whatsapp: '17869097263',
   },
   {
     slug: 'Habitación-vibra-Santurban',
@@ -216,7 +211,6 @@ export const plansData: Plan[] = [
       'Una habitación acogedora y cómoda con dos camas semidobles, baño privado con agua caliente y WiFi para una estadía tranquila y agradable. Puedes hacer uso de zonas sociales, salón familiar super grande con chimenea, juegos de mesa, bicicleta, senderos y mucho más.',
     features: ['wifi', 'camas', 'baño privado'],
     includes: ['Habitación privada', 'Baño compartido con agua caliente', 'Desayuno incluido'],
-    whatsapp: '17869097263',
     pricingTable: [
       { guests: '2 personas', price: '$195.000' },
       { guests: '4 personas', price: '$245.000' },

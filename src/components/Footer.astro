@@ -2,6 +2,7 @@
 import { asset } from '../utils/assets';
 import LinkButton from './ui/LinkButton.astro';
 import { siWhatsapp, siInstagram, siFacebook } from 'simple-icons';
+import { whatsappUrl } from '../lib/site';
 
 const base = import.meta.env.BASE_URL;
 
@@ -25,7 +26,7 @@ const planLinks = [
 const contactLinks = [
   {
     name: 'WhatsApp',
-    href: 'https://api.whatsapp.com/send?phone=17869097263',
+    href: whatsappUrl(),
     icon: siWhatsapp,
   },
   { name: 'Instagram', href: 'https://www.instagram.com/glampingsanturban/', icon: siInstagram },
