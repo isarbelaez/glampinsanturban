@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { parseIcsEvents } from './calendar-server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import ical from 'node-ical';
+import { fetchIcsEvents, parseIcsEvents } from './calendar-server';
 
 const ics = (events: string) =>
   ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//test//EN', events, 'END:VCALENDAR'].join('\r\n');
@@ -37,5 +38,68 @@ describe('parseIcsEvents', () => {
       now
     );
     expect(events.map((e) => e.start.toISOString().slice(0, 10))).toEqual(['2026-11-20']);
+  });
+});
+
+describe('fetchIcsEvents', () => {
+  const url = 'https://calendar.example/secret-token/basic.ics';
+  let warn: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const expectOneWarningWithoutUrl = () => {
+    expect(warn).toHaveBeenCalledOnce();
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('secret-token');
+  };
+
+  it('returns no events and warns when the feed answers with an error status', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('nope', { status: 404 }))
+    );
+    await expect(fetchIcsEvents(url)).resolves.toEqual([]);
+    expectOneWarningWithoutUrl();
+  });
+
+  it('returns no events and warns when the request fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new TypeError(`fetch failed ${url}`)))
+    );
+    await expect(fetchIcsEvents(url)).resolves.toEqual([]);
+    expectOneWarningWithoutUrl();
+  });
+
+  it('returns no events and warns when the body cannot be parsed', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('not an ics feed'))
+    );
+    vi.spyOn(ical, 'parseICS').mockImplementation(() => {
+      throw new Error('Invalid ICS');
+    });
+    await expect(fetchIcsEvents(url)).resolves.toEqual([]);
+    expectOneWarningWithoutUrl();
+  });
+
+  it('gives up on a feed that never answers', async () => {
+    // Behaves like real fetch: hangs until its signal aborts.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_input: string, init?: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+          })
+      )
+    );
+    await expect(fetchIcsEvents(url, 20)).resolves.toEqual([]);
+    expectOneWarningWithoutUrl();
   });
 });
