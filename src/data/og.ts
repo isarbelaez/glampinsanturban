@@ -36,7 +36,7 @@ export const staticOgPages: OgPage[] = [
     slug: 'home',
     title: 'Escapa a la naturaleza sin perder el confort',
     subtitle: 'Cabañas, fogata y planes en el páramo de Santurbán',
-    photo: '/images/el-cielo/cielo-7.webp',
+    photo: '/images/portada.webp',
   },
   {
     slug: 'reservar',
