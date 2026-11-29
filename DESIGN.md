@@ -44,7 +44,7 @@ Rules:
 
 - Radius scale: 8 (chips), 12 (buttons, `rounded-md`), 16 (cards, images, inputs, `rounded-lg`). `rounded-full` only for icon buttons and the logo.
 - Section rhythm: `py-20 md:py-28`. Container `container mx-auto px-5 md:px-8`.
-- Use `Section` (`src/components/layout/Section.astro`) with `tone` sand, card or ink.
+- Use `Section` (`src/components/layout/Section.astro`) with `tone` sand, muted, card or ink.
 
 ## Shared components (use these, do not hand-roll)
 
@@ -57,13 +57,14 @@ Rules:
 
 ## Navigation and hero
 
+- Nav order: Cabañas, Hostal, Planes, Experiencias, Ubicación, Nosotros (stays first; the logo links home, no "Inicio"). The current page gets `aria-current="page"`.
 - Navbar 72 px. `overHero` pages (home, cabin) start transparent and turn solid after the hero through an IntersectionObserver. Other pages are solid. One "Reservar" action.
-- Home hero: full-bleed photo, short headline (max 2 lines), one sentence, and the availability bar (cabin, arrival, departure, guests) submitting to `/reservar/`.
+- Home hero: full-bleed photo with the cabin on the right and the headline on the left (left and bottom ink scrims, never over the cabin), short headline (max 2 lines), one sentence, and the availability bar (cabin, arrival, departure, guests) as dark glass over the bottom of the photo, submitting to `/reservar/`. Mobile: the photo is its own block and the text and bar sit below it on ink.
 - Floating WhatsApp button on every page.
 
 ## Page structure
 
-- Home: hero + bar, "Elige tu cabaña" (ink block, asymmetric cards + price matrix), plans, how to get there, testimonials, closing ink band, footer.
+- Home: hero + bar, "Elige tu cabaña" (ink block, asymmetric cards + price matrix), plans, then the Hostal band (full-width `Section tone="muted"`, intro + shared spaces on the left, room cards at equal height on the right), how to get there, testimonials, closing ink band, footer.
 - Cabin: breadcrumb, split hero, photo grid, plans with this cabin's price, other cabin link, closing band.
 - Plan: gallery, includes, sticky price panel listing both cabins, other plans.
 - Reservar: form in three fieldsets (stay, dates, data) + sticky summary (nights, total, 50% deposit). Mobile: sticky bottom bar.
@@ -75,7 +76,7 @@ Private study of owner-authorized posts DeiNg0Hs8LP (cards), DevGBrBMeYd (tables
 
 Cards (plans, cabins):
 - Never a flat list of 9 loose lines. Group into at most 5 lines: title (large, bold), muted subtitle, one line of key facts, price block, one action.
-- Price is the decision: big price with the unit, small secondary rate line, one reassurance line (for example free cancellation) in success color.
+- Price is the decision: big price with the unit, small secondary rate line (hostal rooms: "Desde" the smallest party, the party in the unit, "Hasta N personas" as the rate line, from `getRoomRate`), one reassurance line (for example free cancellation) in success color.
 - Photo on top with carousel dots (Embla Carousel), 16 px radius, soft shadow, one primary button. Button text never wraps (`whitespace-nowrap`, full width on mobile).
 
 Tables (price matrix):
