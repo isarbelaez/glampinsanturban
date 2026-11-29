@@ -4,6 +4,7 @@ import {
   formatCop,
   getCabinPrice,
   getCabinStartingPrice,
+  getRoomRate,
   getStartingPrice,
   hasCabinPricing,
   parsePrice,
@@ -67,5 +68,18 @@ describe('getStartingPrice', () => {
   it('keeps the listed price for plans without cabin pricing', () => {
     const room = bySlug('Habitación-Frailejon');
     expect(getStartingPrice(room)).toBe(room.price);
+  });
+});
+
+describe('getRoomRate', () => {
+  it('shows the smallest party price and the largest party as a secondary line', () => {
+    const rate = getRoomRate(bySlug('Habitación-Frailejon'))!;
+    expect(rate.price).toBe(formatCop(215000));
+    expect(rate.party).toBe('2 personas');
+    expect(rate.note).toBe(`Hasta 6 personas: ${formatCop(315000)}`);
+  });
+
+  it('is undefined for plans priced per cabin', () => {
+    expect(getRoomRate(bySlug('santurban'))).toBeUndefined();
   });
 });

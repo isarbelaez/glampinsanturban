@@ -53,7 +53,7 @@ const {
 
 <article
   class={cn(
-    'bg-card text-card-foreground flex h-full flex-col gap-5 rounded-lg p-3 shadow-md',
+    'bg-card text-card-foreground @container flex h-full flex-col gap-5 rounded-lg p-3 shadow-md',
     className
   )}
 >
@@ -74,7 +74,7 @@ const {
 
     {facts && facts.length > 0 && <FactChips items={facts} size="sm" max={3} />}
 
-    <div class="mt-auto flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="mt-auto flex flex-col gap-4 @min-[340px]:flex-row @min-[340px]:items-end @min-[340px]:justify-between">
       <div class="leading-tight">
         {priceLabel && <p class="text-muted-foreground text-sm">{priceLabel}</p>}
         <p class="flex flex-wrap items-baseline gap-x-1.5">
@@ -87,7 +87,7 @@ const {
       <a
         href={href}
         aria-label={ctaLabel}
-        class="bg-secondary text-secondary-foreground hover:bg-secondary/85 focus-visible:outline-ring inline-flex h-11 w-full shrink-0 items-center justify-center rounded-md px-6 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
+        class="bg-secondary text-secondary-foreground hover:bg-secondary/85 focus-visible:outline-ring inline-flex h-11 w-full shrink-0 items-center justify-center rounded-md px-6 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 @min-[340px]:w-auto"
       >
         {cta}
       </a>

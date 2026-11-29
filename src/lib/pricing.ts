@@ -35,3 +35,17 @@ export const plansForCabin = (cabin: CabinSlug) =>
 export function getCabinStartingPrice(cabin: CabinSlug): number {
   return Math.min(...plansForCabin(cabin).map((plan) => getCabinPrice(plan.slug, cabin)!));
 }
+
+/** Per-party room rate (hostal): smallest party as the price, the largest party as a secondary line. */
+export function getRoomRate(
+  plan: Pick<Plan, 'pricingTable'>
+): { price: string; party: string; note?: string } | undefined {
+  const tiers = (plan.pricingTable ?? [])
+    .map((tier) => ({ guests: tier.guests, amount: parsePrice(tier.price) }))
+    .filter((tier): tier is { guests: string; amount: number } => tier.amount !== null);
+  if (tiers.length === 0) return undefined;
+  const first = tiers[0];
+  const last = tiers[tiers.length - 1];
+  const note = tiers.length > 1 ? `Hasta ${last.guests}: ${formatCop(last.amount)}` : undefined;
+  return { price: formatCop(first.amount), party: first.guests, note };
+}

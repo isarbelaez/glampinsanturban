@@ -1,5 +1,7 @@
 ---
 import StayCard from './cards/StayCard.astro';
+import { getRoomRate } from '../lib/pricing';
+import type { Plan } from '../data/plans';
 
 interface Props {
   slug: string;
@@ -12,9 +14,13 @@ interface Props {
   href?: string;
   description: string;
   features: string[];
+  /** Per-party rates (hostal rooms): the price shows the smallest party, the note the largest. */
+  pricingTable?: Plan['pricingTable'];
 }
 
-const { slug, image, gallery, title, price, priceFrom, href, description, features } = Astro.props;
+const { slug, image, gallery, title, price, priceFrom, href, description, features, pricingTable } =
+  Astro.props;
+const roomRate = getRoomRate({ pricingTable });
 const link = href ?? `${import.meta.env.BASE_URL}planes/${slug}/`;
 const photos = [image, ...(gallery ?? []).filter((src) => src !== image)];
 // Wifi is expected everywhere, so it goes last and the distinctive features show first.
@@ -29,9 +35,10 @@ const facts = [...(features ?? [])].sort(
   title={title}
   subtitle={description}
   facts={facts}
-  priceLabel={priceFrom ? 'Desde' : undefined}
-  price={price}
-  priceNote={priceFrom ? 'Según la cabaña que elijas' : undefined}
+  priceLabel={priceFrom || roomRate ? 'Desde' : undefined}
+  price={roomRate?.price ?? price}
+  unit={roomRate ? `por noche, ${roomRate.party}` : undefined}
+  priceNote={roomRate?.note ?? (priceFrom ? 'Según la cabaña que elijas' : undefined)}
   reassurance="Cancela hasta 7 días antes"
   href={link}
   cta="Ver plan"
