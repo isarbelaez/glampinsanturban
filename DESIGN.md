@@ -13,21 +13,22 @@ Decisions (user interview, 2026-11-28): palette Páramo, geometric sans type, fu
 
 ## Tokens (defined in `src/styles/global.css`)
 
-| Role | Token | Value |
-|---|---|---|
-| Ground | `background` | sand `#F5F1EA` |
-| Text | `foreground` | ink `#0E1A2B` |
-| Card | `card` | `#FFFFFF` |
-| Accent (buttons, focus) | `primary` | teal `#2BA3C4`, text on it is ink (`primary-foreground`) |
-| Accent text on sand | `link` | `#176C86` |
-| Dark block | `secondary` | ink, text `secondary-foreground` sand |
-| Band, fields | `muted` | `#EAE4D9` |
-| Support text | `muted-foreground` | `#5B6572` |
-| Lines | `border` | `#DDD6C8` |
-| Success only | `success` | `#4F7A5A` |
-| Error only | `destructive` | `#B3382C` |
+| Role                    | Token              | Value                                                    |
+| ----------------------- | ------------------ | -------------------------------------------------------- |
+| Ground                  | `background`       | sand `#F5F1EA`                                           |
+| Text                    | `foreground`       | ink `#0E1A2B`                                            |
+| Card                    | `card`             | `#FFFFFF`                                                |
+| Accent (buttons, focus) | `primary`          | teal `#2BA3C4`, text on it is ink (`primary-foreground`) |
+| Accent text on sand     | `link`             | `#176C86`                                                |
+| Dark block              | `secondary`        | ink, text `secondary-foreground` sand                    |
+| Band, fields            | `muted`            | `#EAE4D9`                                                |
+| Support text            | `muted-foreground` | `#5B6572`                                                |
+| Lines                   | `border`           | `#DDD6C8`                                                |
+| Success only            | `success`          | `#4F7A5A`                                                |
+| Error only              | `destructive`      | `#B3382C`                                                |
 
 Rules:
+
 - One accent: teal. Never white text on teal (contrast). Use `text-primary-foreground`.
 - Teal as text on sand fails AA: use `text-link`.
 - No pure white page backgrounds. White is for cards only.
@@ -67,7 +68,7 @@ Rules:
 - Home: hero + bar, "Elige tu cabaña" (ink block, asymmetric cards + price matrix), plans, then the Hostal band (full-width `Section tone="muted"`, intro + shared spaces on the left, room cards at equal height on the right), how to get there, testimonials, closing ink band, footer.
 - Cabin: breadcrumb, split hero, photo grid, plans with this cabin's price, other cabin link, closing band.
 - Plan: gallery, includes, sticky price panel listing both cabins, other plans.
-- Reservar: form in three fieldsets (stay, dates, data) + sticky summary (nights, total, 50% deposit). Mobile: sticky bottom bar.
+- Reservar: form in three fieldsets (stay, dates, data) + sticky summary (nights, total, 50% deposit). Mobile: sticky bottom bar. Date picker: 2 months side by side on desktop (>= md), 1 on mobile (see `AGENTS.md`, Booking UI invariants).
 - Interior pages (experiencias, nosotros, blog, 404): same shell, solid nav.
 
 ## Reference rules (from the 3 Instagram design references, 2026-11-28)
@@ -75,18 +76,22 @@ Rules:
 Private study of owner-authorized posts DeiNg0Hs8LP (cards), DevGBrBMeYd (tables), De0PRNBIDrm (choices). No media committed.
 
 Cards (plans, cabins):
+
 - Never a flat list of 9 loose lines. Group into at most 5 lines: title (large, bold), muted subtitle, one line of key facts, price block, one action.
 - Price is the decision: big price with the unit, small secondary rate line (hostal rooms: "Desde" the smallest party, the party in the unit, "Hasta N personas" as the rate line, from `getRoomRate`), one reassurance line (for example free cancellation) in success color.
 - Photo on top with carousel dots (Embla Carousel), 16 px radius, soft shadow, one primary button. Button text never wraps (`whitespace-nowrap`, full width on mobile).
 
 Tables (price matrix):
+
 - Stop boxing every cell. No grid of borders. Separate with whitespace and a single hairline between rows at most.
 - Label muted on the left, value bold on the right, numbers aligned. Highlight the best value. On mobile each row becomes a card.
 
 Choices (Hick's law):
+
 - Fewer visible options. Show the 3 most chosen, hide the rest behind one "Ver todos". Same for nav and filters. Primary action stands out, the rest are quiet.
 
 Galleries:
+
 - One library everywhere: PhotoSwipe (click to open, zoom, swipe, keyboard, captions). Never hand-rolled lightboxes.
 
 WhatsApp button uses the WhatsApp green `#25D366` (explicit client request), the only exception to the one-accent rule.

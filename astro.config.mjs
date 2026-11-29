@@ -42,6 +42,12 @@ export default defineConfig({
         '@tanstack/react-form',
         '@tanstack/react-query',
         'zod',
+        // Imported by every React island (cn(), button variants, shadcn primitives): missing them here
+        // made /reservar/ fail to hydrate in dev, leaving the one-month server render on desktop.
+        'clsx',
+        'tailwind-merge',
+        'class-variance-authority',
+        'radix-ui',
         'lucide-react',
         'maplibre-gl',
       ],

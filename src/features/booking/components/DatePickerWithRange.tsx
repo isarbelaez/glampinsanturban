@@ -43,8 +43,9 @@ export function DatePickerWithRange({
   errorId,
   invalid,
 }: DatePickerWithRangeProps) {
-  // Two months side by side on desktop keep the calendar short; one month on phones.
-  const [wide, setWide] = React.useState(false);
+  // Two months side by side on desktop (>= md), one on phones. The server renders two and CSS
+  // hides the second below md, so the first paint is right even before (or without) hydration.
+  const [wide, setWide] = React.useState(true);
   React.useEffect(() => {
     const query = window.matchMedia('(min-width: 768px)');
     const sync = () => setWide(query.matches);
@@ -68,7 +69,7 @@ export function DatePickerWithRange({
       </div>
 
       <div className="border-border bg-background rounded-lg border p-3 md:p-5">
-        <div className={wide ? undefined : 'mx-auto max-w-sm'}>
+        <div className="mx-auto max-w-sm md:max-w-none">
           <Calendar
             mode="range"
             defaultMonth={value?.from}
@@ -81,7 +82,7 @@ export function DatePickerWithRange({
               onChange?.(range);
             }}
             numberOfMonths={wide ? 2 : 1}
-            className="md:[--cell-size:2.25rem]"
+            className="md:[--cell-size:2.25rem] max-md:[&_.rdp-month+.rdp-month]:hidden"
             locale={es}
             modifiers={{ booked: (date) => isDateBooked(date, bookedEvents) }}
             disabled={(date) => date < startOfToday() || isDateBooked(date, bookedEvents)}
