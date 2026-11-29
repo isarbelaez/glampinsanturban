@@ -1,37 +1,43 @@
 import ical from 'node-ical';
+import type { CalendarEvent } from './calendar';
 
-export interface CalendarEvent {
-  start: Date;
-  end: Date;
-  summary: string;
+// Stays that ended within this window still count, so an ongoing stay keeps its days blocked.
+const KEEP_PAST_DAYS = 30;
+
+/** Booked stays from an ICS feed: every VEVENT with dates, minus the ones that ended long ago. */
+export function parseIcsEvents(text: string, now = new Date()): CalendarEvent[] {
+  const since = new Date(now);
+  since.setDate(since.getDate() - KEEP_PAST_DAYS);
+
+  return Object.values(ical.parseICS(text))
+    .filter(
+      (entry): entry is ical.VEvent =>
+        entry?.type === 'VEVENT' && !!(entry as ical.VEvent).start && !!(entry as ical.VEvent).end
+    )
+    .map((vevent) => {
+      const summary = vevent.summary as unknown;
+      return {
+        start: new Date(vevent.start as Date),
+        end: new Date(vevent.end as Date),
+        summary:
+          typeof summary === 'string'
+            ? summary
+            : ((summary as { val?: string } | undefined)?.val ?? 'Reserva'),
+      };
+    })
+    .filter((event) => event.end > since);
 }
 
-export async function getCalendarEventsServer(url: string): Promise<CalendarEvent[]> {
+/** Downloads and parses an ICS feed. Returns no events when the feed cannot be read. */
+export async function fetchIcsEvents(url: string): Promise<CalendarEvent[]> {
   try {
-    const cacheBuster = `t=${Date.now()}`;
-    const fetchUrl = url.includes('?') ? `${url}&${cacheBuster}` : `${url}?${cacheBuster}`;
-    const response = await fetch(fetchUrl);
-    if (!response.ok) throw new Error(`Failed to fetch calendar: ${response.status}`);
-
-    const text = await response.text();
-    const data = ical.parseICS(text);
-
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    return Object.values(data)
-      .filter((ev) => ev.type === 'VEVENT' && ev.start && ev.end)
-      .map((ev) => ({
-        start: new Date(ev.start as Date),
-        end: new Date(ev.end as Date),
-        summary:
-          typeof ev.summary === 'string'
-            ? ev.summary
-            : (ev.summary as { val?: string })?.val || 'Reserva',
-      }))
-      .filter((ev) => ev.end > thirtyDaysAgo);
+    // Google caches the feed; the timestamp asks for the current version.
+    const separator = url.includes('?') ? '&' : '?';
+    const response = await fetch(`${url}${separator}t=${Date.now()}`);
+    if (!response.ok) throw new Error(`Calendar returned ${response.status}`);
+    return parseIcsEvents(await response.text());
   } catch (error) {
-    console.error('Error fetching calendar on server:', error);
+    console.error('Error fetching the booking calendar:', error);
     return [];
   }
 }

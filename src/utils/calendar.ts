@@ -4,28 +4,16 @@ export interface CalendarEvent {
   summary: string;
 }
 
-/**
- * Fetches calendar events via our server-side API proxy
- */
-export async function fetchAndParseCalendar(url: string): Promise<CalendarEvent[]> {
-  try {
-    const response = await fetch(
-      `/api/availability?url=${encodeURIComponent(url)}&t=${Date.now()}`
-    );
-    if (!response.ok) throw new Error(`Failed to fetch calendar: ${response.statusText}`);
-
-    const data = await response.json();
-
-    // Convert date strings back to Date objects
-    return data.map((ev: { start: string; end: string; summary: string }) => ({
-      ...ev,
-      start: new Date(ev.start),
-      end: new Date(ev.end),
-    }));
-  } catch (error) {
-    console.error('Error parsing calendar:', error);
-    return [];
-  }
+/** Booked stays from our availability endpoint (the calendar feed itself stays on the server). */
+export async function fetchBookedEvents(signal?: AbortSignal): Promise<CalendarEvent[]> {
+  const response = await fetch('/api/availability', { signal });
+  if (!response.ok) throw new Error(`Availability request failed: ${response.status}`);
+  const data: { start: string; end: string; summary: string }[] = await response.json();
+  return data.map((event) => ({
+    ...event,
+    start: new Date(event.start),
+    end: new Date(event.end),
+  }));
 }
 
 /**

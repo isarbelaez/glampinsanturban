@@ -1,151 +1,108 @@
 import React, { useEffect, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, useStore } from '@tanstack/react-form';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import type { DateRange } from 'react-day-picker';
 import { plansData } from '@/data/plans';
-import { cabins, getCabin, type CabinSlug } from '@/data/cabins';
+import { cabins, getCabin } from '@/data/cabins';
 import { formatCop, getCabinPrice, getMaxGuests, hasCabinPricing } from '@/lib/pricing';
-import { bookingSchema, type BookingFormValues } from './schema';
-import { BookingFormField } from './components/BookingFormField';
+import { whatsappUrl } from '@/lib/site';
+import type { CalendarEvent } from '@/utils/calendar';
+import { bookingDefaults, bookingSchema } from './schema';
+import { availabilityQuery } from './availability';
+import { estimateBooking } from './estimate';
+import { buildBookingMessage, openWhatsApp } from './message';
+import { parseBookingParams } from './params';
+import { BookingFormField, FieldError } from './components/BookingFormField';
 import { SelectField } from './components/SelectField';
 import { GuestCounter } from './components/GuestCounter';
 import { DatePickerWithRange } from './components/DatePickerWithRange';
 import { FormSection } from './components/FormSection';
 import { TextField } from './components/TextField';
-import { FieldError } from './components/BookingFormField';
 import { BookingSummary, BookingMobileBar } from './components/BookingSummary';
 import { HowToBook } from './components/HowToBook';
 import { BookingSuccess } from './components/BookingSuccess';
-import { parseBookingParams } from './params';
-import { estimateBooking } from './estimate';
 
-import { fetchAndParseCalendar, type CalendarEvent } from '@/utils/calendar';
+// How long the confirmation stays on screen before WhatsApp opens.
+const REDIRECT_DELAY_MS = 1500;
 
-const MASTER_ICS_URL =
-  'https://calendar.google.com/calendar/ical/f7bca012556dacd7e1f85534a4bba15936336fd83fa892f62d82c54a7e76848c%40group.calendar.google.com/private-48ed2bac3f163a582a97610d8dc3e1ae/basic.ics';
+const PLAN_OPTIONS = plansData.map((plan) => ({
+  value: plan.slug,
+  label: plan.title,
+  group: plan.category === 'hostal' ? 'Hostal' : 'Planes de glamping',
+}));
 
-export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEvent[] }) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [bookedEvents, setBookedEvents] = useState<CalendarEvent[]>(initialEvents);
-  const [whatsappUrl, setWhatsappUrl] = useState('');
+const findPlan = (slug: string) => plansData.find((plan) => plan.slug === slug);
 
-  const {
-    control,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useForm<BookingFormValues>({
-    resolver: zodResolver(bookingSchema),
-    // Show errors only after the user leaves a field (or submits), not while typing.
-    mode: 'onTouched',
-    defaultValues: {
-      nombre: '',
-      apellido: '',
-      cabana: '',
-      plan: '',
-      personas: 2,
-      dateRange: undefined,
+/** The party size the plan allows: hostal rooms take fewer guests than the general limit. */
+const fitGuests = (planSlug: string, guests: number) => {
+  const max = getMaxGuests(findPlan(planSlug));
+  return max ? Math.min(guests, max) : guests;
+};
+
+/** A field's first error, shown once the visitor leaves the field or tries to submit. */
+function visibleError(meta: { isBlurred: boolean; errors: unknown[] }, submitted: boolean) {
+  if (!meta.isBlurred && !submitted) return undefined;
+  const [error] = meta.errors;
+  if (!error) return undefined;
+  return typeof error === 'string' ? error : (error as { message?: string }).message;
+}
+
+interface BookingFormProps {
+  /** Booked stays read when the page was built; the form keeps them fresh. */
+  initialEvents?: CalendarEvent[];
+}
+
+/** Island entry: each Astro island is its own React root, so it brings its query client. */
+export function BookingForm({ initialEvents = [] }: BookingFormProps) {
+  const [queryClient] = useState(() => new QueryClient());
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BookingFormContent initialEvents={initialEvents} />
+    </QueryClientProvider>
+  );
+}
+
+function BookingFormContent({ initialEvents = [] }: BookingFormProps) {
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
+  const { data: bookedEvents } = useQuery(availabilityQuery(initialEvents));
+
+  const form = useForm({
+    defaultValues: bookingDefaults,
+    // One schema validates the whole request; its issues land on the fields by path.
+    validators: { onChange: bookingSchema, onSubmit: bookingSchema },
+    onSubmit: ({ value }) => {
+      const request = bookingSchema.parse(value);
+      const plan = findPlan(request.plan);
+      const cabin = getCabin(request.cabana ?? '');
+      const estimate = estimateBooking(plan, request.personas, request.dateRange, cabin?.slug);
+      const url = whatsappUrl(buildBookingMessage(request, { plan, cabin, estimate }));
+      setSentUrl(url);
+      setTimeout(() => openWhatsApp(url), REDIRECT_DELAY_MS);
     },
   });
 
-  const selectedPlanSlug = watch('plan');
-  const selectedPlan = plansData.find((p) => p.slug === selectedPlanSlug);
-  const selectedCabin = getCabin(watch('cabana') ?? '');
-  const needsCabin = hasCabinPricing(selectedPlanSlug);
-  const maxGuests = getMaxGuests(selectedPlan);
-  const guests = watch('personas');
-  const dateRange = watch('dateRange');
-  const estimate = estimateBooking(
-    selectedPlan,
-    Number(guests) || 1,
-    dateRange,
-    selectedCabin?.slug
-  );
+  const values = useStore(form.store, (state) => state.values);
+  const submitted = useStore(form.store, (state) => state.submissionAttempts > 0);
+  const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
 
-  // Prefill from the home bar and plan/cabin links, e.g. /reservar?cabana=el-cielo&llegada=2026-12-10&salida=2026-12-12&personas=2
+  const selectedPlan = findPlan(values.plan);
+  const selectedCabin = getCabin(values.cabana ?? '');
+  const needsCabin = hasCabinPricing(values.plan);
+  const guests = Number(values.personas) || 1;
+  const estimate = estimateBooking(selectedPlan, guests, values.dateRange, selectedCabin?.slug);
+
+  // Prefill from the home bar and plan/cabin links, e.g. /reservar?alojamiento=el-cielo&personas=2
   useEffect(() => {
     const { cabana, plan, personas, dateRange } = parseBookingParams(window.location.search);
-    if (cabana) setValue('cabana', cabana);
-    if (plan) setValue('plan', plan);
-    if (personas) setValue('personas', personas);
-    if (dateRange) setValue('dateRange', dateRange);
-  }, [setValue]);
+    if (cabana) form.setFieldValue('cabana', cabana);
+    if (plan) form.setFieldValue('plan', plan);
+    if (personas) form.setFieldValue('personas', fitGuests(plan ?? '', personas));
+    if (dateRange) form.setFieldValue('dateRange', dateRange);
+  }, [form]);
 
-  // A hostal room takes fewer guests than the general limit: bring the party down to its maximum.
-  useEffect(() => {
-    if (maxGuests && guests > maxGuests) setValue('personas', maxGuests);
-  }, [maxGuests, guests, setValue]);
-
-  useEffect(() => {
-    async function loadAvailability() {
-      try {
-        const events = await fetchAndParseCalendar(MASTER_ICS_URL);
-        setBookedEvents(events);
-      } catch (error) {
-        console.error('Error loading availability:', error);
-      }
-    }
-
-    loadAvailability();
-
-    // Refresh availability every 2 minutes to detect new Google Calendar events automatically
-    const interval = setInterval(loadAvailability, 120000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const onSubmit = (data: BookingFormValues) => {
-    setIsSubmitting(true);
-
-    const planName = selectedPlan?.title || data.plan;
-    const message = `Hola! Me gustaría solicitar una reserva:
-*Nombre:* ${data.nombre} ${data.apellido}
-*Cabaña:* ${selectedCabin?.name ?? 'Por definir'}
-*Plan:* ${planName}
-*Personas:* ${data.personas}
-*Llegada:* ${data.dateRange.from.toLocaleDateString()}
-*Salida:* ${data.dateRange.to.toLocaleDateString()}${
-      estimate
-        ? `
-*Estimado:* ${formatCop(estimate.total)} (${estimate.nights} noche(s))`
-        : ''
-    }`;
-
-    // Using api.whatsapp.com/send which is more reliable across mobile browsers and webviews
-    const url = `https://api.whatsapp.com/send?phone=17869097263&text=${encodeURIComponent(message)}`;
-    setWhatsappUrl(url);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSuccess(true);
-      setTimeout(() => {
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        if (isMobile) {
-          // On mobile, window.location.href doesn't trigger popup blockers and opens WhatsApp directly
-          window.location.href = url;
-        } else {
-          // On desktop, we try opening in a new tab
-          try {
-            const newWindow = window.open(url, '_blank');
-            // If the popup was blocked by the browser, fallback to redirecting current tab
-            if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
-              window.location.href = url;
-            }
-          } catch {
-            window.location.href = url;
-          }
-        }
-      }, 1500);
-    }, 1000);
-  };
-
-  if (isSuccess) {
-    return <BookingSuccess whatsappUrl={whatsappUrl} onBack={() => setIsSuccess(false)} />;
+  if (sentUrl) {
+    return <BookingSuccess whatsappUrl={sentUrl} onBack={() => setSentUrl(null)} />;
   }
-
-  const dateError =
-    errors.dateRange?.root?.message || (errors.dateRange as { message?: string })?.message;
-  const guestCount = Number(guests) || 1;
 
   return (
     <section className="bg-background pt-32 pb-32 md:pt-40 lg:pb-24" id="reservar">
@@ -161,136 +118,141 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
         </div>
 
         <form
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            void form.handleSubmit();
+          }}
           noValidate
           className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8"
         >
           <div className="space-y-6">
             <FormSection step={1} title="Tu estadía">
               <div className="grid gap-5 md:grid-cols-2">
-                <BookingFormField
-                  label="Plan deseado"
-                  htmlFor="booking-plan"
-                  error={errors.plan?.message}
+                <form.Field
+                  name="plan"
+                  listeners={{
+                    onChange: ({ value }) => {
+                      const current = form.getFieldValue('personas');
+                      const fitted = fitGuests(value, current);
+                      if (fitted !== current) form.setFieldValue('personas', fitted);
+                    },
+                  }}
                 >
-                  <Controller
-                    name="plan"
-                    control={control}
-                    render={({ field }) => (
-                      <SelectField
-                        id="booking-plan"
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeholder="Selecciona un plan..."
-                        options={plansData.map((plan) => ({
-                          value: plan.slug,
-                          label: plan.title,
-                          group: plan.category === 'hostal' ? 'Hostal' : 'Planes de glamping',
-                        }))}
-                        error={!!errors.plan}
-                      />
-                    )}
-                  />
-                </BookingFormField>
+                  {(field) => {
+                    const error = visibleError(field.state.meta, submitted);
+                    return (
+                      <BookingFormField label="Plan deseado" htmlFor="booking-plan" error={error}>
+                        <SelectField
+                          id="booking-plan"
+                          value={field.state.value}
+                          onChange={field.handleChange}
+                          placeholder="Selecciona un plan..."
+                          options={PLAN_OPTIONS}
+                          error={!!error}
+                        />
+                      </BookingFormField>
+                    );
+                  }}
+                </form.Field>
 
                 {needsCabin && (
-                  <BookingFormField
-                    label="Cabaña"
-                    htmlFor="booking-cabana"
-                    error={errors.cabana?.message}
-                  >
-                    <Controller
-                      name="cabana"
-                      control={control}
-                      render={({ field }) => (
-                        <SelectField
-                          id="booking-cabana"
-                          value={field.value ?? ''}
-                          onChange={field.onChange}
-                          placeholder="Selecciona una cabaña..."
-                          options={cabins.map((cabin) => {
-                            const price = getCabinPrice(selectedPlanSlug, cabin.slug as CabinSlug);
-                            return {
-                              value: cabin.slug,
-                              label: price ? `${cabin.name} - ${formatCop(price)}` : cabin.name,
-                            };
-                          })}
-                          error={!!errors.cabana}
-                        />
-                      )}
-                    />
-                  </BookingFormField>
+                  <form.Field name="cabana">
+                    {(field) => {
+                      const error = visibleError(field.state.meta, submitted);
+                      return (
+                        <BookingFormField label="Cabaña" htmlFor="booking-cabana" error={error}>
+                          <SelectField
+                            id="booking-cabana"
+                            value={field.state.value ?? ''}
+                            onChange={field.handleChange}
+                            placeholder="Selecciona una cabaña..."
+                            options={cabins.map((cabin) => {
+                              const price = getCabinPrice(values.plan, cabin.slug);
+                              return {
+                                value: cabin.slug,
+                                label: price ? `${cabin.name} - ${formatCop(price)}` : cabin.name,
+                              };
+                            })}
+                            error={!!error}
+                          />
+                        </BookingFormField>
+                      );
+                    }}
+                  </form.Field>
                 )}
 
-                <BookingFormField
-                  label="Personas"
-                  htmlFor="booking-personas"
-                  error={errors.personas?.message}
-                >
-                  <Controller
-                    name="personas"
-                    control={control}
-                    render={({ field }) => (
-                      <GuestCounter
-                        id="booking-personas"
-                        value={field.value}
-                        onChange={field.onChange}
-                        error={!!errors.personas}
-                        max={maxGuests}
-                      />
-                    )}
-                  />
-                </BookingFormField>
+                <form.Field name="personas">
+                  {(field) => {
+                    const error = visibleError(field.state.meta, submitted);
+                    return (
+                      <BookingFormField label="Personas" htmlFor="booking-personas" error={error}>
+                        <GuestCounter
+                          id="booking-personas"
+                          value={field.state.value}
+                          onChange={field.handleChange}
+                          error={!!error}
+                          max={getMaxGuests(selectedPlan)}
+                        />
+                      </BookingFormField>
+                    );
+                  }}
+                </form.Field>
               </div>
             </FormSection>
 
             <FormSection step={2} title="Fechas">
-              <Controller
-                name="dateRange"
-                control={control}
-                render={({ field }) => (
-                  <DatePickerWithRange
-                    value={field.value}
-                    onChange={field.onChange}
-                    bookedEvents={bookedEvents}
-                    invalid={!!dateError}
-                    errorId="booking-fechas-error"
-                  />
-                )}
-              />
-              {dateError && <FieldError id="booking-fechas-error">{dateError}</FieldError>}
+              <form.Field name="dateRange">
+                {(field) => {
+                  const error = visibleError(field.state.meta, submitted);
+                  return (
+                    <>
+                      <DatePickerWithRange
+                        value={field.state.value as DateRange | undefined}
+                        onChange={field.handleChange}
+                        bookedEvents={bookedEvents}
+                        invalid={!!error}
+                        errorId="booking-fechas-error"
+                      />
+                      {error && <FieldError id="booking-fechas-error">{error}</FieldError>}
+                    </>
+                  );
+                }}
+              </form.Field>
             </FormSection>
 
             <FormSection step={3} title="Tus datos">
               <div className="grid gap-5 md:grid-cols-2">
-                <Controller
-                  name="nombre"
-                  control={control}
-                  render={({ field }) => (
+                <form.Field name="nombre">
+                  {(field) => (
                     <TextField
-                      {...field}
                       id="booking-nombre"
+                      name={field.name}
                       label="Nombre"
                       autoComplete="given-name"
                       placeholder="Tu nombre"
-                      error={errors.nombre?.message}
+                      value={field.state.value}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      onBlur={field.handleBlur}
+                      error={visibleError(field.state.meta, submitted)}
                     />
                   )}
-                />
-                <Controller
-                  name="apellido"
-                  control={control}
-                  render={({ field }) => (
+                </form.Field>
+                <form.Field name="apellido">
+                  {(field) => (
                     <TextField
-                      {...field}
                       id="booking-apellido"
+                      name={field.name}
                       label="Apellido"
                       autoComplete="family-name"
                       placeholder="Tu apellido"
-                      error={errors.apellido?.message}
+                      value={field.state.value}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      onBlur={field.handleBlur}
+                      error={visibleError(field.state.meta, submitted)}
                     />
                   )}
-                />
+                </form.Field>
               </div>
             </FormSection>
           </div>
@@ -299,7 +261,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
             cabin={selectedCabin}
             plan={selectedPlan}
             estimate={estimate}
-            guests={guestCount}
+            guests={guests}
             isSubmitting={isSubmitting}
           />
           <BookingMobileBar estimate={estimate} isSubmitting={isSubmitting} />

@@ -14,8 +14,6 @@ export interface Plan {
   accommodationSummary?: string;
   features: string[];
   includes: string[];
-  whatsapp?: string;
-  icsUrl?: string;
   pricingTable?: { guests: string; price: string }[];
 }
 
@@ -47,9 +45,6 @@ export const plansData: Plan[] = [
       'Senderismo ecológico',
       'Atención personalizada',
     ],
-    whatsapp: '17869097263',
-    icsUrl:
-      'https://calendar.google.com/calendar/ical/f7bca012556dacd7e1f85534a4bba15936336fd83fa892f62d82c54a7e76848c%40group.calendar.google.com/private-48ed2bac3f163a582a97610d8dc3e1ae/basic.ics',
   },
   {
     slug: 'plan-romantico',
@@ -79,9 +74,6 @@ export const plansData: Plan[] = [
       'Fogata privada con chocolate y masmelos',
       'Botella de vino de cortesía',
     ],
-    whatsapp: '17869097263',
-    icsUrl:
-      'https://calendar.google.com/calendar/ical/f7bca012556dacd7e1f85534a4bba15936336fd83fa892f62d82c54a7e76848c%40group.calendar.google.com/private-48ed2bac3f163a582a97610d8dc3e1ae/basic.ics',
   },
   {
     slug: 'plan-laguna-encantada',
