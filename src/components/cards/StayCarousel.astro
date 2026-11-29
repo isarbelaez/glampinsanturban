@@ -25,20 +25,24 @@ const multi = slides.length > 1;
       {
         slides.map((src, i) => (
           <div
-            class={`min-w-0 flex-[0_0_100%] ${aspect}`}
+            class={`bg-muted min-w-0 flex-[0_0_100%] ${aspect}`}
             role={multi ? 'group' : undefined}
             aria-roledescription={multi ? 'foto' : undefined}
             aria-label={multi ? `${i + 1} de ${slides.length}` : undefined}
           >
+            {/* Only the first photo loads up front; the rest wait for the first sign of interest. */}
             <img
-              src={src}
+              src={i === 0 ? src : undefined}
+              data-src={i === 0 ? undefined : src}
               alt={i === 0 ? alt : ''}
               width="800"
               height="600"
               loading="lazy"
               decoding="async"
               draggable="false"
-              style={i === 0 && transitionName ? `view-transition-name: ${transitionName}` : undefined}
+              style={
+                i === 0 && transitionName ? `view-transition-name: ${transitionName}` : undefined
+              }
               class="h-full w-full object-cover"
             />
           </div>
@@ -79,6 +83,16 @@ const multi = slides.length > 1;
     const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dot]'));
     if (!viewport || dots.length < 2) return;
     root.dataset.ready = 'true';
+
+    // Hover, touch, focus or a dot click means the visitor may browse: load the hidden photos then.
+    const loadAll = () =>
+      root.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => {
+        img.src = img.dataset.src!;
+        img.removeAttribute('data-src');
+      });
+    for (const type of ['pointerenter', 'pointerdown', 'focusin']) {
+      root.addEventListener(type, loadAll, { once: true, passive: true });
+    }
 
     const embla = EmblaCarousel(viewport, { loop: false, duration: reduced.matches ? 0 : 25 });
     const sync = () => {
