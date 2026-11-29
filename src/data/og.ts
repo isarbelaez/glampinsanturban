@@ -47,7 +47,7 @@ export const staticOgPages: OgPage[] = [
   {
     slug: 'experiencias',
     title: 'Experiencias en el páramo',
-    subtitle: 'Hostal, camping, glamping y pasadías en Santurbán',
+    subtitle: 'Camping, glamping y pasadías en Santurbán',
     photo: '/images/paisaje.webp',
   },
   {
