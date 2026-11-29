@@ -3,7 +3,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { plansData } from '@/data/plans';
 import { cabins, getCabin, type CabinSlug } from '@/data/cabins';
-import { formatCop, getCabinPrice, hasCabinPricing } from '@/lib/pricing';
+import { formatCop, getCabinPrice, getMaxGuests, hasCabinPricing } from '@/lib/pricing';
 import { bookingSchema, type BookingFormValues } from './schema';
 import { BookingFormField } from './components/BookingFormField';
 import { SelectField } from './components/SelectField';
@@ -53,9 +53,15 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
   const selectedPlan = plansData.find((p) => p.slug === selectedPlanSlug);
   const selectedCabin = getCabin(watch('cabana') ?? '');
   const needsCabin = hasCabinPricing(selectedPlanSlug);
+  const maxGuests = getMaxGuests(selectedPlan);
   const guests = watch('personas');
   const dateRange = watch('dateRange');
-  const estimate = estimateBooking(selectedPlan, Number(guests) || 1, dateRange, selectedCabin?.slug);
+  const estimate = estimateBooking(
+    selectedPlan,
+    Number(guests) || 1,
+    dateRange,
+    selectedCabin?.slug
+  );
 
   // Prefill from the home bar and plan/cabin links, e.g. /reservar?cabana=el-cielo&llegada=2026-12-10&salida=2026-12-12&personas=2
   useEffect(() => {
@@ -65,6 +71,11 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
     if (personas) setValue('personas', personas);
     if (dateRange) setValue('dateRange', dateRange);
   }, [setValue]);
+
+  // A hostal room takes fewer guests than the general limit: bring the party down to its maximum.
+  useEffect(() => {
+    if (maxGuests && guests > maxGuests) setValue('personas', maxGuests);
+  }, [maxGuests, guests, setValue]);
 
   useEffect(() => {
     async function loadAvailability() {
@@ -94,8 +105,10 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
 *Personas:* ${data.personas}
 *Llegada:* ${data.dateRange.from.toLocaleDateString()}
 *Salida:* ${data.dateRange.to.toLocaleDateString()}${
-      estimate ? `
-*Estimado:* ${formatCop(estimate.total)} (${estimate.nights} noche(s))` : ''
+      estimate
+        ? `
+*Estimado:* ${formatCop(estimate.total)} (${estimate.nights} noche(s))`
+        : ''
     }`;
 
     // Using api.whatsapp.com/send which is more reliable across mobile browsers and webviews
@@ -142,7 +155,8 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
             Reserva tu estadía
           </h1>
           <p className="text-muted-foreground mt-4 text-base md:text-lg">
-            Cuéntanos qué cabaña, qué plan y qué fechas. Te confirmamos por WhatsApp.
+            Cuéntanos qué plan, en qué cabaña o habitación y qué fechas. Te confirmamos por
+            WhatsApp.
           </p>
         </div>
 
@@ -154,8 +168,37 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
           <div className="space-y-6">
             <FormSection step={1} title="Tu estadía">
               <div className="grid gap-5 md:grid-cols-2">
+                <BookingFormField
+                  label="Plan deseado"
+                  htmlFor="booking-plan"
+                  error={errors.plan?.message}
+                >
+                  <Controller
+                    name="plan"
+                    control={control}
+                    render={({ field }) => (
+                      <SelectField
+                        id="booking-plan"
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Selecciona un plan..."
+                        options={plansData.map((plan) => ({
+                          value: plan.slug,
+                          label: plan.title,
+                          group: plan.category === 'hostal' ? 'Hostal' : 'Planes de glamping',
+                        }))}
+                        error={!!errors.plan}
+                      />
+                    )}
+                  />
+                </BookingFormField>
+
                 {needsCabin && (
-                  <BookingFormField label="Cabaña" htmlFor="booking-cabana" error={errors.cabana?.message}>
+                  <BookingFormField
+                    label="Cabaña"
+                    htmlFor="booking-cabana"
+                    error={errors.cabana?.message}
+                  >
                     <Controller
                       name="cabana"
                       control={control}
@@ -179,24 +222,11 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
                   </BookingFormField>
                 )}
 
-                <BookingFormField label="Plan deseado" htmlFor="booking-plan" error={errors.plan?.message}>
-                  <Controller
-                    name="plan"
-                    control={control}
-                    render={({ field }) => (
-                      <SelectField
-                        id="booking-plan"
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeholder="Selecciona un plan..."
-                        options={plansData.map((plan) => ({ value: plan.slug, label: plan.title }))}
-                        error={!!errors.plan}
-                      />
-                    )}
-                  />
-                </BookingFormField>
-
-                <BookingFormField label="Personas" htmlFor="booking-personas" error={errors.personas?.message}>
+                <BookingFormField
+                  label="Personas"
+                  htmlFor="booking-personas"
+                  error={errors.personas?.message}
+                >
                   <Controller
                     name="personas"
                     control={control}
@@ -206,6 +236,7 @@ export function BookingForm({ initialEvents = [] }: { initialEvents?: CalendarEv
                         value={field.value}
                         onChange={field.onChange}
                         error={!!errors.personas}
+                        max={maxGuests}
                       />
                     )}
                   />

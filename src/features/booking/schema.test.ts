@@ -25,3 +25,31 @@ describe('bookingSchema cabin rule', () => {
     expect(result.success).toBe(true);
   });
 });
+
+describe('bookingSchema hostal capacity', () => {
+  it('rejects more guests than the hostal room takes', () => {
+    const result = bookingSchema.safeParse({
+      ...valid,
+      plan: 'Habitación-vibra-Santurban',
+      personas: 5,
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['personas']);
+    expect(result.error?.issues[0]?.message).toBe('Esta habitación recibe máximo 4 personas');
+  });
+
+  it('accepts a party up to the room maximum', () => {
+    const result = bookingSchema.safeParse({ ...valid, plan: 'Habitación-Frailejon', personas: 6 });
+    expect(result.success).toBe(true);
+  });
+
+  it('keeps the general limit of 10 guests for glamping plans', () => {
+    const result = bookingSchema.safeParse({
+      ...valid,
+      plan: 'santurban',
+      cabana: 'el-cielo',
+      personas: 8,
+    });
+    expect(result.success).toBe(true);
+  });
+});

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { hasCabinPricing } from '@/lib/pricing';
+import { plansData } from '@/data/plans';
+import { getMaxGuests, hasCabinPricing } from '@/lib/pricing';
 
 const baseSchema = z.object({
   nombre: z
@@ -30,6 +31,14 @@ const baseSchema = z.object({
 export const bookingSchema = baseSchema.superRefine((data, ctx) => {
   if (hasCabinPricing(data.plan) && !data.cabana) {
     ctx.addIssue({ code: 'custom', path: ['cabana'], message: 'Selecciona una cabaña' });
+  }
+  const maxGuests = getMaxGuests(plansData.find((plan) => plan.slug === data.plan));
+  if (maxGuests && data.personas > maxGuests) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['personas'],
+      message: 'Esta habitación recibe máximo ' + maxGuests + ' personas',
+    });
   }
 });
 

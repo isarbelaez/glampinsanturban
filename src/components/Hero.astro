@@ -1,6 +1,9 @@
 ---
 import { asset } from '../utils/assets';
 import { cabins } from '../data/cabins';
+import { plansData } from '../data/plans';
+
+const hostalRooms = plansData.filter((plan) => plan.category === 'hostal');
 
 const base = import.meta.env.BASE_URL;
 // Back to front. Mobile gets the 1600 px versions (-m) through <picture>.
@@ -91,10 +94,20 @@ const label = 'mb-1.5 block text-xs font-medium text-white/75';
       class="bg-secondary/70 grid grid-cols-2 items-end gap-4 rounded-lg border border-white/15 p-5 shadow-xl backdrop-blur-md md:p-6 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]"
     >
       <div class="col-span-2 lg:col-span-1">
-        <label for="hero-cabana" class={label}>Cabaña</label>
-        <select id="hero-cabana" name="cabana" class={field}>
+        <label for="hero-alojamiento" class={label}>Alojamiento</label>
+        {/* One choice for any stay: /reservar/ reads a cabin or a hostal room from it. */}
+        <select
+          id="hero-alojamiento"
+          name="alojamiento"
+          class:list={[field, 'select-field select-field-ink']}
+        >
           <option value="">Cualquiera</option>
-          {cabins.map((cabin) => <option value={cabin.slug}>{cabin.name}</option>)}
+          <optgroup label="Cabañas">
+            {cabins.map((cabin) => <option value={cabin.slug}>{cabin.name}</option>)}
+          </optgroup>
+          <optgroup label="Hostal">
+            {hostalRooms.map((room) => <option value={room.slug}>{room.title}</option>)}
+          </optgroup>
         </select>
       </div>
       <div>
