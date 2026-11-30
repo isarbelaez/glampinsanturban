@@ -1,27 +1,39 @@
 ---
 import { cabins } from '../../data/cabins';
 import { formatCop, getCabinStartingPrice } from '../../lib/pricing';
-import PriceMatrix from './PriceMatrix.astro';
 import StayCard from '../cards/StayCard.astro';
 import Section from '../layout/Section.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
+import { asset } from '../../utils/assets';
+import { getImageSize } from '../../utils/imageSize';
 
 const base = import.meta.env.BASE_URL;
+// Sell the stay before the price: two moments guests remember from the farm.
+const moments = [
+  {
+    src: asset('/images/experiencias/ovejas.webp'),
+    alt: 'Un niño abrigado le da de comer a las ovejas de la finca en el páramo',
+    caption: 'Las ovejas de la finca',
+    // One big corner, mirrored between the two photos.
+    shape: 'rounded-2xl rounded-tl-[4rem] md:rounded-tl-[7rem]',
+  },
+  {
+    src: asset('/images/cama.webp'),
+    alt: 'Fogatero de piedra encendido frente a la cama de la cabaña',
+    caption: 'El fuego al caer la noche',
+    shape: 'mt-10 rounded-2xl rounded-br-[4rem] md:mt-16 md:rounded-br-[7rem]',
+  },
+].map((moment) => ({ ...moment, ...getImageSize(moment.src) }));
 ---
 
-<Section id="cabanas" tone="ink">
+<Section id="cabanas" tone="ink" pattern>
   <div data-reveal-group>
     <div data-reveal>
-      <SectionHeading
-        title="Elige tu cabaña"
-        intro="Dos cabañas, cada una con sus planes y precios. Compara y reserva la que más te guste."
-        onInk
-        className="mb-14"
-      />
+      <SectionHeading title="Elige tu cabaña" onInk className="mb-14" />
     </div>
 
     {
-      /* Entre Nubes + price table on the left, El Cielo pinned on the right while the left scrolls. */
+      /* Entre Nubes + the experience block on the left, El Cielo pinned on the right while the left scrolls. */
     }
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
       {
@@ -55,8 +67,47 @@ const base = import.meta.env.BASE_URL;
       }
 
       <div class="mt-8 lg:col-span-7 lg:mt-0" data-reveal>
-        <h3 class="font-display mb-6 text-2xl font-semibold">Precio de cada plan por cabaña</h3>
-        <PriceMatrix />
+        <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">La experiencia</p>
+        <h3
+          class="font-display mt-3 max-w-[18ch] text-3xl leading-[1.1] font-semibold tracking-tight text-balance md:text-4xl"
+        >
+          Más que una noche en el páramo
+        </h3>
+        <p class="text-secondary-foreground/75 mt-4 max-w-[52ch] text-base leading-relaxed">
+          Despierta entre nubes, sal a saludar a las ovejas de la finca y cierra el día frente al
+          fuego. Así se vive Santurbán.
+        </p>
+        {/* items-start: the offset second photo must not stretch the first one past its image. */}
+        {/* data-gallery: both photos open in one lightbox (components/gallery/gallery.ts). */}
+        <div data-gallery class="mt-8 grid grid-cols-2 items-start gap-4 md:gap-6">
+          {
+            moments.map((moment) => (
+              <a
+                href={moment.src}
+                data-pswp-width={moment.width}
+                data-pswp-height={moment.height}
+                aria-label={`Ampliar: ${moment.alt}`}
+                class:list={[
+                  'group focus-visible:outline-ring relative block overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2',
+                  moment.shape,
+                ]}
+              >
+                <img
+                  src={moment.src}
+                  alt={moment.alt}
+                  width={moment.width}
+                  height={moment.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-[3/4] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                />
+                <span class="from-secondary/90 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-4 pt-12 pb-4 text-sm font-medium text-white md:px-5 md:pb-5">
+                  {moment.caption}
+                </span>
+              </a>
+            ))
+          }
+        </div>
       </div>
     </div>
   </div>
@@ -64,4 +115,5 @@ const base = import.meta.env.BASE_URL;
 
 <script>
   import '../../scripts/reveal';
+  import '../gallery/gallery';
 </script>
