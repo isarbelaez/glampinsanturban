@@ -34,7 +34,7 @@ export function ogSlugForPath(pathname: string): string {
 export const staticOgPages: OgPage[] = [
   {
     slug: 'home',
-    title: 'Escapa a la naturaleza sin perder el confort',
+    title: 'El lujo de estar en las nubes',
     subtitle: 'Cabañas, fogata y planes en el páramo de Santurbán',
     photo: '/images/portada.webp',
   },
