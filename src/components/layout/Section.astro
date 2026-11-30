@@ -1,16 +1,32 @@
 ---
 import { cn } from '@/lib/utils';
 
+export type Tone = 'sand' | 'muted' | 'card' | 'ink';
+
 interface Props {
   id?: string;
   /** sand = default ground, muted = deeper sand band, card = white band, ink = dark block with sand text. */
-  tone?: 'sand' | 'muted' | 'card' | 'ink';
+  tone?: Tone;
   /** Vertical rhythm. Use `tight` for dense blocks such as price tables. */
   spacing?: 'default' | 'tight';
+  /** Tone of the section above: draws its color down into this one as a curved edge. */
+  divider?: Tone;
+  /** wave = rolling double curve, hill = soft asymmetric slope, slant = straight diagonal, arc = one shallow bowl. */
+  shape?: 'wave' | 'hill' | 'slant' | 'arc';
+  /** Faint contour lines over the background. */
+  pattern?: boolean;
   className?: string;
 }
 
-const { id, tone = 'sand', spacing = 'default', className } = Astro.props;
+const {
+  id,
+  tone = 'sand',
+  spacing = 'default',
+  divider,
+  shape = 'wave',
+  pattern = false,
+  className,
+} = Astro.props;
 
 const tones = {
   sand: 'bg-background text-foreground',
@@ -18,13 +34,63 @@ const tones = {
   card: 'bg-card text-card-foreground',
   ink: 'bg-secondary text-secondary-foreground',
 };
+// The divider is filled with the previous section's background through currentColor.
+const fills = {
+  sand: 'text-background',
+  muted: 'text-muted',
+  card: 'text-card',
+  ink: 'text-secondary',
+};
 const spacings = {
   default: 'py-16 md:py-24',
   tight: 'py-12 md:py-16',
 };
+// Extra top room so content clears the curve.
+const dividerSpacing = { default: 'pt-24 md:pt-36', tight: 'pt-20 md:pt-28' };
+const shapes = {
+  wave: 'M0 0H1440V38C1260 74 1080 76 900 50C720 24 560 8 380 30C230 48 110 60 0 46Z',
+  hill: 'M0 0H1440V20C1150 72 860 82 560 52C360 32 170 26 0 54Z',
+  slant: 'M0 0H1440V12L0 72Z',
+  arc: 'M0 0H1440V16Q720 104 0 16Z',
+};
 ---
 
-<section id={id} class={cn(tones[tone], spacings[spacing], className)}>
+<section
+  id={id}
+  class={cn(
+    tones[tone],
+    spacings[spacing],
+    divider && dividerSpacing[spacing],
+    (divider || pattern) && 'relative isolate',
+    className
+  )}
+>
+  {
+    pattern && (
+      <div
+        class={cn(
+          'pointer-events-none absolute inset-0 -z-10',
+          tone === 'ink' ? 'topo-light' : 'topo'
+        )}
+        aria-hidden="true"
+      />
+    )
+  }
+  {
+    divider && (
+      <svg
+        class={cn(
+          'pointer-events-none absolute inset-x-0 -top-px h-12 w-full md:h-20',
+          fills[divider]
+        )}
+        viewBox="0 0 1440 80"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path fill="currentColor" d={shapes[shape]} />
+      </svg>
+    )
+  }
   <div class="container mx-auto px-5 md:px-8">
     <slot />
   </div>
