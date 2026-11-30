@@ -3,11 +3,18 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import Section from '../components/layout/Section.astro';
-import SectionHeading from '../components/ui/SectionHeading.astro';
 import Services from '../components/Services.astro';
 import Testimonials from '../components/Testimonials.astro';
 import FeaturedPlans from '../components/FeaturedPlans.astro';
 import { CinematicExperiences } from '../components/section/CinematicExperiences';
+import { asset } from '../utils/assets';
+
+// Facts already stated elsewhere on the site (route, cabins, hostal).
+const stats = [
+  { value: '1:30 h', label: 'desde Bucaramanga' },
+  { value: '75 km', label: 'por carretera' },
+  { value: '2', label: 'cabañas y un hostal' },
+];
 ---
 
 <Layout
@@ -16,18 +23,51 @@ import { CinematicExperiences } from '../components/section/CinematicExperiences
 >
   <Navbar />
   <main id="main-content">
-    <Section className="pt-32 md:pt-40">
-      <SectionHeading
-        as="h1"
-        title="Experiencias"
-        intro="Lo que se vive en la finca El Paraíso, en el páramo de Santurbán."
-        className="mb-12"
-      />
+    <Section tone="muted" pattern className="pt-28 md:pt-36">
+      <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
+        <div>
+          <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">Experiencias</p>
+          <h1
+            class="font-display mt-4 text-4xl leading-[1.05] font-semibold tracking-tight text-balance md:text-6xl"
+          >
+            El páramo se vive despacio
+          </h1>
+          <p class="text-muted-foreground mt-6 max-w-[54ch] text-base leading-relaxed md:text-lg">
+            En la finca El Paraíso, en el páramo de Santurbán, el día se mide en neblina, senderos y
+            fuego. Hay caminatas, bicicletas, lagunas y una fogata al caer la noche. Tú eliges si lo
+            vives en pareja, en familia o con amigos.
+          </p>
+          <dl class="border-border mt-8 grid max-w-xl grid-cols-3 gap-6 border-t pt-6">
+            {
+              stats.map((stat) => (
+                <div class="flex flex-col-reverse justify-end gap-1">
+                  <dt class="text-muted-foreground text-sm">{stat.label}</dt>
+                  <dd class="font-display text-2xl font-semibold tracking-tight md:text-3xl">
+                    {stat.value}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <img
+          src={asset('/images/pareja.webp')}
+          alt="Una pareja abrazada en el sendero del páramo"
+          width="1138"
+          height="738"
+          fetchpriority="high"
+          class="aspect-[4/3] w-full rounded-3xl rounded-tl-[6rem] rounded-br-[6rem] object-cover lg:aspect-[4/5] lg:rounded-tl-[10rem] lg:rounded-br-[10rem]"
+        />
+      </div>
+
+      <h2 class="font-display mt-20 text-3xl font-semibold tracking-tight md:mt-28 md:text-4xl">
+        Momentos en el páramo
+      </h2>
       <CinematicExperiences client:visible />
     </Section>
-    <FeaturedPlans showAll />
+    <FeaturedPlans showAll divider="muted" />
     <Services />
-    <Testimonials />
+    <Testimonials divider="card" />
   </main>
   <Footer />
 </Layout>

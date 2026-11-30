@@ -108,7 +108,7 @@ export function CinematicExperiences() {
           type="button"
           onClick={() => setSoundOn((value) => !value)}
           aria-pressed={soundOn}
-          className="bg-muted text-foreground hover:bg-border focus-visible:outline-ring inline-flex h-11 items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="bg-card text-foreground hover:bg-border focus-visible:outline-ring inline-flex h-11 items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {!soundOn ? (
             <VolumeX size={20} aria-hidden="true" />

@@ -1,13 +1,19 @@
 ---
 import { MapComponent } from '../shared/MapComponent.tsx';
-import Section from '../layout/Section.astro';
+import Section, { type Tone } from '../layout/Section.astro';
 import LinkButton from '../ui/LinkButton.astro';
 import { asset } from '../../utils/assets';
 
+interface Props {
+  /** Tone of the section above, for the curved edge. */
+  divider?: Tone;
+}
+
+const { divider } = Astro.props;
 const navButton = 'bg-white text-secondary hover:bg-white/90 gap-2.5';
 ---
 
-<Section id="como-llegar" tone="ink">
+<Section id="como-llegar" tone="ink" divider={divider} shape="slant">
   <div class="grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
     <div>
       <p class="text-primary text-sm font-semibold tracking-wide uppercase">Cómo llegar</p>
