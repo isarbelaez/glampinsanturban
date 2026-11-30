@@ -26,10 +26,6 @@ const plans = showAll ? glamping : glamping.slice(0, 3);
 const hostalRooms = available.filter((plan) => plan.category === 'hostal');
 // Shared spaces every hostal room includes (from the client's room descriptions).
 const hostalPerks = ['Salón con chimenea', 'Juegos de mesa', 'Bicicletas', 'Senderos'];
-// Organic accent beside the hostal heading, desktop only (the sticky column has room there).
-const HOSTAL_DECOR = 'blob' as 'blob' | 'photo' | 'rings';
-const blob =
-  'M421 66c66 52 92 150 66 236s-110 157-206 165S83 418 43 334 10 140 74 82s281-68 347-16Z';
 ---
 
 <Section id="planes" divider={divider}>
@@ -79,55 +75,22 @@ const blob =
         class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12"
         data-reveal-group
       >
-        <div
-          class="relative isolate flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start"
-          data-reveal
-        >
-          {HOSTAL_DECOR === 'blob' && (
-            <svg
-              class="text-primary/15 pointer-events-none absolute -top-20 -left-28 -z-10 hidden w-[30rem] lg:block"
-              viewBox="0 0 500 500"
-              aria-hidden="true"
-            >
-              <path fill="currentColor" d={blob} />
-            </svg>
-          )}
-          {HOSTAL_DECOR === 'rings' && (
-            <svg
-              class="text-primary/40 pointer-events-none absolute -top-24 -left-32 -z-10 hidden w-[34rem] lg:block"
-              viewBox="0 0 500 500"
-              fill="none"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              {[1, 0.82, 0.64, 0.46].map((scale) => (
-                <path
-                  d={blob}
-                  stroke-width={1.2 / scale}
-                  transform={`translate(${250 * (1 - scale)} ${250 * (1 - scale)}) scale(${scale})`}
-                />
-              ))}
-            </svg>
-          )}
+        <div class="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start" data-reveal>
           <SectionHeading
             title="Hostal"
             intro="Habitaciones privadas para grupos y familias, con acceso a las zonas sociales de la finca. Pagas según cuántos son."
           />
           <FactChips items={hostalPerks} />
-          {HOSTAL_DECOR === 'photo' && (
-            <div class="relative mt-6 hidden max-w-sm lg:block" aria-hidden="true">
-              <div class="border-primary/50 absolute inset-0 translate-x-5 translate-y-5 rounded-[58%_42%_55%_45%/48%_56%_44%_52%] border-2" />
-              <img
-                src={asset('/images/hostal.webp')}
-                alt=""
-                width="1600"
-                height="1200"
-                loading="lazy"
-                decoding="async"
-                class="relative aspect-square w-full rounded-[58%_42%_55%_45%/48%_56%_44%_52%] object-cover"
-              />
-            </div>
-          )}
+          {/* Landscape and compact, so the sticky column stays shorter than the room cards. */}
+          <img
+            src={asset('/images/hostal.webp')}
+            alt=""
+            width="1600"
+            height="1200"
+            loading="lazy"
+            decoding="async"
+            class="mt-2 hidden aspect-[16/10] w-full max-w-sm rounded-[46%_54%_40%_60%/58%_44%_56%_42%] object-cover lg:block"
+          />
         </div>
         <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8 lg:self-start">
           {hostalRooms.map((plan) => (
