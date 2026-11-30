@@ -48,6 +48,7 @@ export default defineConfig({
         'tailwind-merge',
         'class-variance-authority',
         'radix-ui',
+        '@base-ui/react/number-field',
         'lucide-react',
         'maplibre-gl',
       ],
