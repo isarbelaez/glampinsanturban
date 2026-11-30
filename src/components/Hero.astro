@@ -2,17 +2,26 @@
 import { asset } from '../utils/assets';
 import { cabins } from '../data/cabins';
 import { plansData } from '../data/plans';
+import { getMaxGuests } from '../lib/pricing';
+import { HeroSearch } from './hero/HeroSearch';
 
 const hostalRooms = plansData.filter((plan) => plan.category === 'hostal');
+// Plain data for the search island, so its bundle does not carry the plan copy.
+const stayOptions = [
+  { value: '', label: 'Cualquiera' },
+  ...cabins.map((cabin) => ({ value: cabin.slug, label: cabin.name, group: 'Cabañas' })),
+  ...hostalRooms.map((room) => ({ value: room.slug, label: room.title, group: 'Hostal' })),
+];
+const maxGuestsByStay = Object.fromEntries(
+  hostalRooms.flatMap((room) => {
+    const max = getMaxGuests(room);
+    return max ? [[room.slug, max]] : [];
+  })
+);
 
 const base = import.meta.env.BASE_URL;
 // Back to front. Mobile gets the 1600 px versions (-m) through <picture>.
 const heroLayers = ['fondo', 'cabana', 'vegetacion', 'piedras'];
-// Fields sit on the dark glass bar, so they use light text and the dark color scheme
-// (native date pickers and select menus follow it).
-const field =
-  'h-12 w-full rounded-md border border-white/15 bg-white/10 px-3 text-sm text-white scheme-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary';
-const label = 'mb-1.5 block text-xs font-medium text-white/75';
 ---
 
 <section id="hero" class="bg-secondary relative">
@@ -90,56 +99,12 @@ const label = 'mb-1.5 block text-xs font-medium text-white/75';
   <div
     class="relative z-10 container mx-auto px-5 pb-10 md:px-8 lg:absolute lg:inset-x-0 lg:bottom-12 lg:pb-0"
   >
-    <form
+    <HeroSearch
+      client:idle
       action={`${base}reservar/`}
-      method="get"
-      aria-label="Buscar disponibilidad"
-      class="bg-secondary/70 grid grid-cols-2 items-end gap-4 rounded-lg border border-white/15 p-5 shadow-xl backdrop-blur-md md:p-6 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]"
-    >
-      <div class="col-span-2 lg:col-span-1">
-        <label for="hero-alojamiento" class={label}>Alojamiento</label>
-        {/* One choice for any stay: /reservar/ reads a cabin or a hostal room from it. */}
-        <select
-          id="hero-alojamiento"
-          name="alojamiento"
-          class:list={[field, 'select-field select-field-ink']}
-        >
-          <option value="">Cualquiera</option>
-          <optgroup label="Cabañas">
-            {cabins.map((cabin) => <option value={cabin.slug}>{cabin.name}</option>)}
-          </optgroup>
-          <optgroup label="Hostal">
-            {hostalRooms.map((room) => <option value={room.slug}>{room.title}</option>)}
-          </optgroup>
-        </select>
-      </div>
-      <div>
-        <label for="hero-llegada" class={label}>Llegada</label>
-        <input id="hero-llegada" name="llegada" type="date" class={field} />
-      </div>
-      <div>
-        <label for="hero-salida" class={label}>Salida</label>
-        <input id="hero-salida" name="salida" type="date" class={field} />
-      </div>
-      <div>
-        <label for="hero-personas" class={label}>Personas</label>
-        <input
-          id="hero-personas"
-          name="personas"
-          type="number"
-          min="1"
-          max="10"
-          value="2"
-          class={field}
-        />
-      </div>
-      <button
-        type="submit"
-        class="bg-primary text-primary-foreground hover:bg-primary/85 col-span-2 h-12 rounded-md px-7 text-sm font-semibold whitespace-nowrap transition-colors lg:col-span-1"
-      >
-        Ver disponibilidad
-      </button>
-    </form>
+      stayOptions={stayOptions}
+      maxGuestsByStay={maxGuestsByStay}
+    />
   </div>
 </section>
 

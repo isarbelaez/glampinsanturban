@@ -126,28 +126,6 @@
   max-width: 78rem;
 }
 
-/* The one select style: own chevron 16 px from the edge (the native arrow sits too close to it).
-   Light fields by default; add select-field-ink on dark backgrounds. */
-@utility select-field {
-  appearance: none;
-  cursor: pointer;
-  /* :is(select) outranks the field's own px-* padding. */
-  &:is(select) {
-    padding-right: 2.75rem;
-  }
-  background-image: var(
-    --select-chevron,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6572' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
-  );
-  background-repeat: no-repeat;
-  background-position: right 1rem center;
-  background-size: 1.125rem;
-}
-
-@utility select-field-ink {
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-opacity='.8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-
 /* Faint contour lines (a nod to the páramo's topography) behind a section. Tiles seamlessly. */
 @utility topo {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' fill='none' stroke='%230e1a2b' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M0 30C100 44 200 16 300 30S500 16 600 30M0 90C100 68 200 112 300 90S500 112 600 90M0 150C100 160 200 140 300 150S500 140 600 150M0 210C100 184 200 236 300 210S500 236 600 210M0 270C100 288 200 252 300 270S500 252 600 270M0 330C100 316 200 344 300 330S500 344 600 330M0 390C100 412 200 368 300 390S500 368 600 390M0 450C100 440 200 460 300 450S500 460 600 450M0 510C100 536 200 484 300 510S500 484 600 510M0 570C100 552 200 588 300 570S500 588 600 570'/%3E%3C/svg%3E");
