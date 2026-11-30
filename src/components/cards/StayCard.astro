@@ -49,17 +49,18 @@ const {
   aspect,
   class: className,
 } = Astro.props;
+// The photo runs edge to edge: the card's corners round its top, its bottom stays square.
 ---
 
 <article
   class={cn(
-    'bg-card text-card-foreground @container flex h-full flex-col gap-5 rounded-lg p-3 shadow-md',
+    'bg-card text-card-foreground @container flex h-full flex-col gap-5 overflow-hidden rounded-lg shadow-md',
     className
   )}
 >
   <StayCarousel images={images} alt={alt} transitionName={transitionName} aspect={aspect} />
 
-  <div class="flex flex-1 flex-col gap-4 px-3 pb-3">
+  <div class="flex flex-1 flex-col gap-4 px-5 pb-5 md:px-6 md:pb-6">
     <div>
       <h3 class="font-display text-2xl font-semibold tracking-tight text-balance">
         {title}
@@ -74,7 +75,9 @@ const {
 
     {facts && facts.length > 0 && <FactChips items={facts} size="sm" max={3} />}
 
-    <div class="mt-auto flex flex-col gap-4 @min-[340px]:flex-row @min-[340px]:items-end @min-[340px]:justify-between">
+    <div
+      class="mt-auto flex flex-col gap-4 @min-[340px]:flex-row @min-[340px]:items-end @min-[340px]:justify-between"
+    >
       <div class="leading-tight">
         {priceLabel && <p class="text-muted-foreground text-sm">{priceLabel}</p>}
         <p class="flex flex-wrap items-baseline gap-x-1.5">
