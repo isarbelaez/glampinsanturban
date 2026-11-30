@@ -1,10 +1,11 @@
-import * as React from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { DateRange } from 'react-day-picker';
 
 import { cn } from '@/lib/utils';
 import { Calendar } from '@/components/ui/calendar';
+import { Card, CardContent } from '@/components/ui/card';
+import { DESKTOP_QUERY, useMediaQuery } from '@/components/form/useMediaQuery';
 import { isDateBooked, hasOverlap, type CalendarEvent } from '@/utils/calendar';
 
 interface DatePickerWithRangeProps {
@@ -45,14 +46,7 @@ export function DatePickerWithRange({
 }: DatePickerWithRangeProps) {
   // Two months side by side on desktop (>= md), one on phones. The server renders two and CSS
   // hides the second below md, so the first paint is right even before (or without) hydration.
-  const [wide, setWide] = React.useState(true);
-  React.useEffect(() => {
-    const query = window.matchMedia('(min-width: 768px)');
-    const sync = () => setWide(query.matches);
-    sync();
-    query.addEventListener('change', sync);
-    return () => query.removeEventListener('change', sync);
-  }, []);
+  const wide = useMediaQuery(DESKTOP_QUERY, true);
 
   return (
     <div
@@ -68,39 +62,41 @@ export function DatePickerWithRange({
         <DateReadout label="Salida" date={value?.to} />
       </div>
 
-      <div className="border-border bg-background rounded-lg border p-3 md:p-5">
-        <div className="mx-auto max-w-sm md:max-w-none">
-          <Calendar
-            mode="range"
-            defaultMonth={value?.from}
-            selected={value}
-            onSelect={(range) => {
-              if (range?.from && range?.to && hasOverlap(range.from, range.to, bookedEvents)) {
-                onChange?.({ from: range.from, to: undefined });
-                return;
-              }
-              onChange?.(range);
-            }}
-            numberOfMonths={wide ? 2 : 1}
-            className="md:[--cell-size:2.25rem] max-md:[&_.rdp-month+.rdp-month]:hidden"
-            locale={es}
-            modifiers={{ booked: (date) => isDateBooked(date, bookedEvents) }}
-            disabled={(date) => date < startOfToday() || isDateBooked(date, bookedEvents)}
-          />
-        </div>
-        <div className="text-muted-foreground mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-          <span>Los días tachados ya están reservados.</span>
-          {value && (
-            <button
-              type="button"
-              onClick={() => onChange?.(undefined)}
-              className="text-link focus-visible:ring-ring/40 min-h-11 rounded-md px-3 font-medium underline underline-offset-4 outline-none focus-visible:ring-3"
-            >
-              Limpiar fechas
-            </button>
-          )}
-        </div>
-      </div>
+      <Card className="gap-0 p-0">
+        <CardContent className="p-3 md:p-5">
+          <div className="mx-auto max-w-sm md:max-w-none">
+            <Calendar
+              mode="range"
+              defaultMonth={value?.from}
+              selected={value}
+              onSelect={(range) => {
+                if (range?.from && range?.to && hasOverlap(range.from, range.to, bookedEvents)) {
+                  onChange?.({ from: range.from, to: undefined });
+                  return;
+                }
+                onChange?.(range);
+              }}
+              numberOfMonths={wide ? 2 : 1}
+              className="md:[--cell-size:2.25rem] max-md:[&_.rdp-month+.rdp-month]:hidden"
+              locale={es}
+              modifiers={{ booked: (date) => isDateBooked(date, bookedEvents) }}
+              disabled={(date) => date < startOfToday() || isDateBooked(date, bookedEvents)}
+            />
+          </div>
+          <div className="text-muted-foreground mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span>Los días tachados ya están reservados.</span>
+            {value && (
+              <button
+                type="button"
+                onClick={() => onChange?.(undefined)}
+                className="text-link focus-visible:ring-ring/40 min-h-11 rounded-md px-3 font-medium underline underline-offset-4 outline-none focus-visible:ring-3"
+              >
+                Limpiar fechas
+              </button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

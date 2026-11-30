@@ -13,8 +13,8 @@ import { estimateBooking } from './estimate';
 import { buildBookingMessage, openWhatsApp } from './message';
 import { parseBookingParams } from './params';
 import { BookingFormField, FieldError } from './components/BookingFormField';
-import { SelectField } from './components/SelectField';
-import { GuestCounter } from './components/GuestCounter';
+import { ResponsiveSelect } from '@/components/form/ResponsiveSelect';
+import { GuestPicker } from '@/components/form/GuestPicker';
 import { DatePickerWithRange } from './components/DatePickerWithRange';
 import { FormSection } from './components/FormSection';
 import { TextField } from './components/TextField';
@@ -143,13 +143,14 @@ function BookingFormContent({ initialEvents = [] }: BookingFormProps) {
                     const error = visibleError(field.state.meta, submitted);
                     return (
                       <BookingFormField label="Plan deseado" htmlFor="booking-plan" error={error}>
-                        <SelectField
+                        <ResponsiveSelect
                           id="booking-plan"
                           value={field.state.value}
                           onChange={field.handleChange}
                           placeholder="Selecciona un plan..."
                           options={PLAN_OPTIONS}
-                          error={!!error}
+                          invalid={!!error}
+                          aria-describedby={error ? 'booking-plan-error' : undefined}
                         />
                       </BookingFormField>
                     );
@@ -162,7 +163,7 @@ function BookingFormContent({ initialEvents = [] }: BookingFormProps) {
                       const error = visibleError(field.state.meta, submitted);
                       return (
                         <BookingFormField label="Cabaña" htmlFor="booking-cabana" error={error}>
-                          <SelectField
+                          <ResponsiveSelect
                             id="booking-cabana"
                             value={field.state.value ?? ''}
                             onChange={field.handleChange}
@@ -174,7 +175,8 @@ function BookingFormContent({ initialEvents = [] }: BookingFormProps) {
                                 label: price ? `${cabin.name} - ${formatCop(price)}` : cabin.name,
                               };
                             })}
-                            error={!!error}
+                            invalid={!!error}
+                            aria-describedby={error ? 'booking-cabana-error' : undefined}
                           />
                         </BookingFormField>
                       );
@@ -187,11 +189,12 @@ function BookingFormContent({ initialEvents = [] }: BookingFormProps) {
                     const error = visibleError(field.state.meta, submitted);
                     return (
                       <BookingFormField label="Personas" htmlFor="booking-personas" error={error}>
-                        <GuestCounter
+                        <GuestPicker
                           id="booking-personas"
                           value={field.state.value}
                           onChange={field.handleChange}
-                          error={!!error}
+                          invalid={!!error}
+                          aria-describedby={error ? 'booking-personas-error' : undefined}
                           max={getMaxGuests(selectedPlan)}
                         />
                       </BookingFormField>
