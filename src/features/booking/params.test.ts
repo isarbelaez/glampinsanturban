@@ -23,6 +23,11 @@ describe('parseBookingParams', () => {
     expect(result.dateRange).toEqual({ from: new Date(2026, 11, 10), to: new Date(2026, 11, 12) });
   });
 
+  it('reads the dd/mm/aaaa dates typed in the home bar', () => {
+    const result = parseBookingParams('?llegada=10%2F12%2F2026&salida=12%2F12%2F2026');
+    expect(result.dateRange).toEqual({ from: new Date(2026, 11, 10), to: new Date(2026, 11, 12) });
+  });
+
   it('ignores the range when a date is malformed or impossible', () => {
     expect(parseBookingParams('?llegada=10-12-2026&salida=2026-12-12').dateRange).toBeUndefined();
     expect(parseBookingParams('?llegada=2026-02-30&salida=2026-03-02').dateRange).toBeUndefined();
