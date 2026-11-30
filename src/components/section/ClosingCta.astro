@@ -1,0 +1,56 @@
+---
+import Section, { type Tone } from '../layout/Section.astro';
+import LinkButton from '../ui/LinkButton.astro';
+import { asset } from '../../utils/assets';
+
+interface Props {
+  title: string;
+  intro: string;
+  href: string;
+  /** Tone of the section above, for the curved edge. */
+  divider?: Tone;
+}
+
+const { title, intro, href, divider } = Astro.props;
+---
+
+{
+  /*
+    Last call to book over the night sky, edge to edge. The scrims darken the left for the text
+    and the bottom for the ink footer, so the two never read as one block.
+  */
+}
+<Section
+  tone="ink"
+  divider={divider}
+  className="relative isolate flex min-h-[28rem] items-center overflow-hidden md:min-h-[34rem]"
+>
+  <img
+    src={asset('/images/experiencias/noche.webp')}
+    alt=""
+    width="1145"
+    height="1091"
+    loading="lazy"
+    decoding="async"
+    class="absolute inset-0 -z-20 h-full w-full object-cover object-[center_40%]"
+  />
+  <div
+    class="from-secondary/90 via-secondary/75 to-secondary/65 md:via-secondary/55 md:to-secondary/10 absolute inset-0 -z-10 bg-linear-to-r"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="from-secondary/70 absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-linear-to-t to-transparent"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="max-w-2xl">
+    <h2
+      class="font-display text-4xl leading-[1.08] font-semibold tracking-tight text-balance text-white md:text-6xl"
+    >
+      {title}
+    </h2>
+    <p class="mt-5 max-w-[46ch] text-base leading-relaxed text-white/90 md:text-lg">{intro}</p>
+    <LinkButton href={href} size="lg" class="mt-8 rounded-full px-10">Reservar ahora</LinkButton>
+  </div>
+</Section>
