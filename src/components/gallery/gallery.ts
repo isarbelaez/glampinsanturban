@@ -1,12 +1,13 @@
 // Wires every [data-gallery] to PhotoSwipe v5. The library is loaded on first use only.
 import type PhotoSwipeLightbox from 'photoswipe/lightbox';
+import './pswp-theme.css';
 
 const instances = new WeakMap<HTMLElement, PhotoSwipeLightbox>();
 let loading: Promise<typeof PhotoSwipeLightbox> | null = null;
 
 function load() {
   loading ??= Promise.all([import('photoswipe/lightbox'), import('photoswipe/style.css')]).then(
-    ([m]) => m.default,
+    ([m]) => m.default
   );
   return loading;
 }

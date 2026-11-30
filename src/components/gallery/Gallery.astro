@@ -113,41 +113,6 @@ const rowItem =
   .gallery-row::-webkit-scrollbar {
     display: none;
   }
-  .pswp {
-    --pswp-bg: var(--secondary);
-    --pswp-placeholder-bg: color-mix(in oklab, var(--secondary) 80%, white);
-    --pswp-icon-color: var(--secondary-foreground);
-    --pswp-icon-color-secondary: var(--secondary);
-    --pswp-icon-stroke-color: var(--secondary);
-    --pswp-error-text-color: var(--secondary-foreground);
-    --pswp-root-z-index: 100000;
-    font-family: inherit;
-  }
-  .pswp__counter {
-    color: var(--secondary-foreground);
-    font-size: 0.875rem;
-  }
-  .pswp__button:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-  .pswp__caption {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
-    text-align: center;
-    font-size: 0.9375rem;
-    line-height: 1.4;
-    color: var(--secondary-foreground);
-    background: linear-gradient(
-      to top,
-      color-mix(in oklab, var(--secondary) 85%, transparent),
-      transparent
-    );
-    pointer-events: none;
-  }
 </style>
 
 <script>
