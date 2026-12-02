@@ -1,4 +1,6 @@
 ---
+import { getImageSize } from '../../utils/imageSize';
+
 interface Props {
   images: string[];
   alt: string;
@@ -9,10 +11,14 @@ interface Props {
 
 const { images, alt, transitionName, aspect = 'aspect-[4/3]' } = Astro.props;
 const slides = images.slice(0, 5);
+// The lightbox browses every photo; the carousel itself only loads the first few.
+const extras = images.slice(5);
 const multi = slides.length > 1;
+const photoAlt = (i: number) => (images.length > 1 ? `${alt}, foto ${i + 1}` : alt);
 ---
 
-<div data-stay-carousel class="relative">
+{/* data-gallery: tapping a photo opens the shared lightbox (components/gallery/gallery.ts). */}
+<div data-stay-carousel data-gallery class="relative">
   <div
     data-viewport
     tabindex={multi ? 0 : undefined}
@@ -31,25 +37,46 @@ const multi = slides.length > 1;
             aria-label={multi ? `${i + 1} de ${slides.length}` : undefined}
           >
             {/* Only the first photo loads up front; the rest wait for the first sign of interest. */}
-            <img
-              src={i === 0 ? src : undefined}
-              data-src={i === 0 ? undefined : src}
-              alt={i === 0 ? alt : ''}
-              width="800"
-              height="600"
-              loading="lazy"
-              decoding="async"
-              draggable="false"
-              style={
-                i === 0 && transitionName ? `view-transition-name: ${transitionName}` : undefined
-              }
-              class="h-full w-full object-cover"
-            />
+            <a
+              href={src}
+              data-pswp-width={getImageSize(src).width}
+              data-pswp-height={getImageSize(src).height}
+              aria-label={`Ampliar: ${photoAlt(i)}`}
+              class="focus-visible:outline-ring block h-full w-full cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+              <img
+                src={i === 0 ? src : undefined}
+                data-src={i === 0 ? undefined : src}
+                alt={photoAlt(i)}
+                width="800"
+                height="600"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                style={
+                  i === 0 && transitionName ? `view-transition-name: ${transitionName}` : undefined
+                }
+                class="h-full w-full object-cover"
+              />
+            </a>
           </div>
         ))
       }
     </div>
   </div>
+
+  {
+    extras.map((src, i) => (
+      <a
+        href={src}
+        data-pswp-width={getImageSize(src).width}
+        data-pswp-height={getImageSize(src).height}
+        hidden
+      >
+        <img src={src} alt={photoAlt(slides.length + i)} loading="lazy" />
+      </a>
+    ))
+  }
 
   {
     multi && (
@@ -74,6 +101,7 @@ const multi = slides.length > 1;
 
 <script>
   import EmblaCarousel from 'embla-carousel';
+  import '../gallery/gallery';
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
