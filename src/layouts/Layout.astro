@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { ogSlugForPath } from '../data/og';
-import { getSiteUrl, WHATSAPP_PHONE } from '../lib/site';
+import { getSiteUrl, PRODUCTION_URL, WHATSAPP_PHONE } from '../lib/site';
 import { GLAMPING_COORDS } from '../lib/route';
 
 interface Props {
@@ -67,6 +67,8 @@ const siteTitle =
     <!-- SEO -->
     <title>{siteTitle}</title>
     <meta name="description" content={description} />
+    {/* Staging and previews must never compete with production in search results. */}
+    {siteUrl.origin !== PRODUCTION_URL && <meta name="robots" content="noindex, nofollow" />}
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonicalURL} />
 

@@ -8,9 +8,18 @@ import sitemap from '@astrojs/sitemap';
 
 import vercel from '@astrojs/vercel';
 
+// Public origin per environment: canonical URLs, sitemap, robots and share images all read `site`.
+// SITE_URL overrides it (e.g. a fixed staging domain); Vercel previews (develop) use the branch URL;
+// production uses the real domain. `astro dev` ignores it and uses the local server.
+const site =
+  process.env.SITE_URL ??
+  (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_BRANCH_URL
+    ? `https://${process.env.VERCEL_BRANCH_URL}`
+    : 'https://glampingsanturban.com');
+
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://glampingsanturban.com',
+  site,
 
   // Despliegue en Vercel
   output: 'static',

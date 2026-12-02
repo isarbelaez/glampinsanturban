@@ -137,7 +137,11 @@ export function ResponsiveSelect({
               <SelectGroup>
                 {group && <SelectLabel>{group}</SelectLabel>}
                 {items.map((option) => (
-                  <SelectItem key={option.value} value={toItem(option.value)}>
+                  <SelectItem
+                    key={option.value}
+                    value={toItem(option.value)}
+                    className="min-h-11 py-2"
+                  >
                     {option.label}
                   </SelectItem>
                 ))}
