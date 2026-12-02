@@ -1,4 +1,5 @@
 ---
+import Gallery from '../components/gallery/Gallery.astro';
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
@@ -60,6 +61,16 @@ const stats = [
         />
       </div>
 
+      <Gallery
+        variant="single"
+        images={[
+          {
+            src: asset('/images/experiencias/rebano.webp'),
+            alt: 'Las ovejas de la finca pastan frente a las cabañas del páramo',
+          },
+        ]}
+        class="mt-16 aspect-[4/3] md:mt-24 md:aspect-[21/9]"
+      />
       <h2 class="font-display mt-20 text-3xl font-semibold tracking-tight md:mt-28 md:text-4xl">
         Momentos en el páramo
       </h2>
