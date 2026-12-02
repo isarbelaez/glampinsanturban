@@ -1,0 +1,52 @@
+---
+import { Check, featureLabel, getFeatureIcon } from '../plans/featureIcons';
+import { cn } from '@/lib/utils';
+
+interface Props {
+  /** Feature keys or labels. Each gets its icon and a display label. */
+  items: string[];
+  /** sm is for cards (secondary info), md for detail pages. */
+  size?: 'sm' | 'md';
+  /** Show at most this many, then a "+N" chip. The full list lives on the detail page. */
+  max?: number;
+  class?: string;
+}
+
+const { items, size = 'md', max, class: className } = Astro.props;
+const shown = max ? items.slice(0, max) : items;
+const hidden = items.length - shown.length;
+
+const chip =
+  size === 'sm'
+    ? 'gap-1 rounded-sm px-2 py-1 text-xs'
+    : 'gap-1.5 rounded-sm px-2.5 py-1.5 text-sm font-medium';
+const iconSize = size === 'sm' ? 14 : 16;
+---
+
+<ul class={cn('flex flex-wrap gap-1.5', size === 'md' && 'gap-2', className)}>
+  {
+    shown.map((item) => {
+      const Icon = getFeatureIcon(item) || Check;
+      return (
+        <li class={cn('bg-muted text-foreground inline-flex items-center', chip)}>
+          <Icon size={iconSize} aria-hidden="true" />
+          {featureLabel(item)}
+        </li>
+      );
+    })
+  }
+  {
+    hidden > 0 && (
+      <li
+        class={cn(
+          'bg-muted text-muted-foreground inline-flex items-center font-semibold tabular-nums',
+          chip
+        )}
+        aria-label={`y ${hidden} más`}
+        title={items.slice(shown.length).map(featureLabel).join(', ')}
+      >
+        +{hidden}
+      </li>
+    )
+  }
+</ul>

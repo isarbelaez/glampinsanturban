@@ -1,15 +1,11 @@
-import * as React from 'react';
 import { format } from 'date-fns';
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { es } from 'date-fns/locale';
 import type { DateRange } from 'react-day-picker';
 
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { Calendar, CalendarDayButton } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-
-import { es } from 'date-fns/locale';
-
+import { Calendar } from '@/components/ui/calendar';
+import { Card, CardContent } from '@/components/ui/card';
+import { DESKTOP_QUERY, useMediaQuery } from '@/components/form/useMediaQuery';
 import { isDateBooked, hasOverlap, type CalendarEvent } from '@/utils/calendar';
 
 interface DatePickerWithRangeProps {
@@ -17,104 +13,90 @@ interface DatePickerWithRangeProps {
   value?: DateRange;
   onChange?: (date: DateRange | undefined) => void;
   bookedEvents?: CalendarEvent[];
+  /** Id of the "Error:" paragraph, linked through aria-describedby. */
+  errorId?: string;
+  invalid?: boolean;
 }
 
+function DateReadout({ label, date }: { label: string; date?: Date }) {
+  return (
+    <div className="border-border bg-card min-h-12 flex-1 rounded-lg border px-4 py-2">
+      <p className="text-muted-foreground text-sm">{label}</p>
+      <p className={cn('text-base font-medium', !date && 'text-muted-foreground')}>
+        {date ? format(date, "EEE d 'de' MMM, y", { locale: es }) : 'Sin elegir'}
+      </p>
+    </div>
+  );
+}
+
+const startOfToday = () => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return today;
+};
+
+/** Inline range calendar with arrival and departure readouts. Booked days are struck through. */
 export function DatePickerWithRange({
   className,
   value,
   onChange,
   bookedEvents = [],
+  errorId,
+  invalid,
 }: DatePickerWithRangeProps) {
+  // Two months side by side on desktop (>= md), one on phones. The server renders two and CSS
+  // hides the second below md, so the first paint is right even before (or without) hydration.
+  const wide = useMediaQuery(DESKTOP_QUERY, true);
+
   return (
-    <div className={cn('grid gap-2', className)}>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            id="date"
-            variant={'outline'}
-            className={cn(
-              'focus:border-primary/50 text-foreground placeholder:text-foreground/30 h-auto min-h-[48px] w-full justify-start rounded-xl border border-black/10 bg-white/50 py-3 pr-4 pl-12 text-left font-normal transition-colors focus:outline-none',
-              !value && 'text-muted-foreground'
-            )}
-          >
-            <CalendarIcon
-              className="text-foreground/40 absolute top-1/2 left-4 -translate-y-1/2"
-              size={18}
-            />
-            {value?.from ? (
-              value.to ? (
-                <>
-                  {format(value.from, 'LLL dd, y', { locale: es })} -{' '}
-                  {format(value.to, 'LLL dd, y', { locale: es })}
-                </>
-              ) : (
-                format(value.from, 'LLL dd, y', { locale: es })
-              )
-            ) : (
-              <span>Selecciona las fechas</span>
-            )}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="z-50 w-auto p-0" align="start">
-          <div className="flex flex-col">
+    <div
+      id="booking-fechas"
+      role="group"
+      aria-label="Calendario de disponibilidad"
+      aria-invalid={invalid || undefined}
+      aria-describedby={invalid ? errorId : undefined}
+      className={cn('space-y-4', className)}
+    >
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <DateReadout label="Llegada" date={value?.from} />
+        <DateReadout label="Salida" date={value?.to} />
+      </div>
+
+      <Card className="gap-0 p-0">
+        <CardContent className="p-3 md:p-5">
+          <div className="mx-auto max-w-sm md:max-w-none">
             <Calendar
               mode="range"
               defaultMonth={value?.from}
               selected={value}
               onSelect={(range) => {
-                if (range?.from && range?.to) {
-                  if (hasOverlap(range.from, range.to, bookedEvents)) {
-                    onChange?.({ from: range.from, to: undefined });
-                    return;
-                  }
+                if (range?.from && range?.to && hasOverlap(range.from, range.to, bookedEvents)) {
+                  onChange?.({ from: range.from, to: undefined });
+                  return;
                 }
                 onChange?.(range);
               }}
-              numberOfMonths={1}
+              numberOfMonths={wide ? 2 : 1}
+              className="md:[--cell-size:2.25rem] max-md:[&_.rdp-month+.rdp-month]:hidden"
               locale={es}
-              modifiers={{
-                booked: (date) => isDateBooked(date, bookedEvents),
-              }}
-              classNames={{
-                booked: 'relative opacity-50 cursor-not-allowed bg-red-50/50 text-red-900',
-              }}
-              components={{
-                DayButton: (props) => {
-                  const { day, modifiers, ...buttonProps } = props;
-                  const isBooked = isDateBooked(day.date, bookedEvents);
-
-                  return (
-                    <div className="relative flex h-full w-full items-center justify-center">
-                      <CalendarDayButton day={day} modifiers={modifiers} {...buttonProps} />
-                      {isBooked && (
-                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-30">
-                          <span className="text-lg font-bold text-red-600">✕</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                },
-              }}
-              disabled={(date) => {
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-                return date < today || isDateBooked(date, bookedEvents);
-              }}
+              modifiers={{ booked: (date) => isDateBooked(date, bookedEvents) }}
+              disabled={(date) => date < startOfToday() || isDateBooked(date, bookedEvents)}
             />
+          </div>
+          <div className="text-muted-foreground mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span>Los días tachados ya están reservados.</span>
             {value && (
-              <div className="flex justify-end border-t border-black/5 p-3">
-                <button
-                  type="button"
-                  onClick={() => onChange?.(undefined)}
-                  className="px-3 py-2 text-xs font-bold tracking-wider text-red-500 uppercase transition-colors hover:text-red-600"
-                >
-                  Limpiar fechas
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => onChange?.(undefined)}
+                className="text-link focus-visible:ring-ring/40 min-h-11 rounded-md px-3 font-medium underline underline-offset-4 outline-none focus-visible:ring-3"
+              >
+                Limpiar fechas
+              </button>
             )}
           </div>
-        </PopoverContent>
-      </Popover>
+        </CardContent>
+      </Card>
     </div>
   );
 }

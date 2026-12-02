@@ -3,22 +3,29 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
 import FeaturedPlans from '../components/FeaturedPlans.astro';
-import CabinIntro from '../components/CabinIntro.astro';
-import Services from '../components/Services.astro';
+import CabinChooser from '../components/cabins/CabinChooser.astro';
 import Testimonials from '../components/Testimonials.astro';
 import Footer from '../components/Footer.astro';
 import HowToGetThere from '../components/section/HowToGetThere.astro';
+import ClosingCta from '../components/section/ClosingCta.astro';
+
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout title="Glamping Santurbán">
-  <Navbar />
-  <main>
+  <Navbar overHero />
+  <main id="main-content">
     <Hero />
-    <FeaturedPlans />
-    <CabinIntro />
-    <HowToGetThere />
-    <Services />
-    <Testimonials />
+    <CabinChooser />
+    <FeaturedPlans divider="ink" />
+    <HowToGetThere divider="muted" />
+    <Testimonials divider="ink" />
+    <ClosingCta
+      title="Tu próxima noche bajo las estrellas"
+      intro="Elige tu cabaña y tus fechas. Te confirmamos por WhatsApp."
+      href={`${base}reservar/`}
+      divider="muted"
+    />
   </main>
   <Footer />
 </Layout>

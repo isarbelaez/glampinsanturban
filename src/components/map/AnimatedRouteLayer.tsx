@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMap } from '@/components/ui/map';
 import { ANIMATION_DURATION, LOOP_PAUSE, fetchRouteData } from '@/lib/route';
+import { resolveToken } from '@/components/map/tokenColor';
 import type { GeoJSONSource } from 'maplibre-gl';
 
 const SOURCE_ID = 'animated-route';
 const LAYER_ID = 'animated-route-line';
-const GLOW_LAYER_ID = 'animated-route-glow';
+const CASING_LAYER_ID = 'animated-route-casing';
 
 /**
  * Interpolates along a multi-segment polyline.
@@ -93,16 +94,11 @@ export function AnimatedRouteLayer({ animate }: AnimatedRouteLayerProps) {
       map.addSource(SOURCE_ID, { type: 'geojson', data: initialGeojson });
 
       map.addLayer({
-        id: GLOW_LAYER_ID,
+        id: CASING_LAYER_ID,
         type: 'line',
         source: SOURCE_ID,
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: {
-          'line-color': '#4ade80',
-          'line-width': 10,
-          'line-opacity': 0.15,
-          'line-blur': 8,
-        },
+        paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 1 },
       });
 
       map.addLayer({
@@ -110,11 +106,7 @@ export function AnimatedRouteLayer({ animate }: AnimatedRouteLayerProps) {
         type: 'line',
         source: SOURCE_ID,
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: {
-          'line-color': '#22c55e',
-          'line-width': 3.5,
-          'line-opacity': 0.9,
-        },
+        paint: { 'line-color': resolveToken('--secondary', '#0e1a2b'), 'line-width': 4 },
       });
     }
 
@@ -123,7 +115,7 @@ export function AnimatedRouteLayer({ animate }: AnimatedRouteLayerProps) {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       try {
         if (map.getLayer(LAYER_ID)) map.removeLayer(LAYER_ID);
-        if (map.getLayer(GLOW_LAYER_ID)) map.removeLayer(GLOW_LAYER_ID);
+        if (map.getLayer(CASING_LAYER_ID)) map.removeLayer(CASING_LAYER_ID);
         if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);
       } catch {
         // ignore
@@ -139,6 +131,11 @@ export function AnimatedRouteLayer({ animate }: AnimatedRouteLayerProps) {
     if (!source) return;
 
     const coords = routeFeature.geometry.coordinates as [number, number][];
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      source.setData(routeFeature);
+      return;
+    }
 
     function runAnimation() {
       const startTime = performance.now();

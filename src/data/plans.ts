@@ -14,8 +14,6 @@ export interface Plan {
   accommodationSummary?: string;
   features: string[];
   includes: string[];
-  whatsapp?: string;
-  icsUrl?: string;
   pricingTable?: { guests: string; price: string }[];
 }
 
@@ -47,16 +45,13 @@ export const plansData: Plan[] = [
       'Senderismo ecológico',
       'Atención personalizada',
     ],
-    whatsapp: '17869097263',
-    icsUrl:
-      'https://calendar.google.com/calendar/ical/f7bca012556dacd7e1f85534a4bba15936336fd83fa892f62d82c54a7e76848c%40group.calendar.google.com/private-48ed2bac3f163a582a97610d8dc3e1ae/basic.ics',
   },
   {
     slug: 'plan-romantico',
     category: 'glamping',
     title: 'Plan Romántico',
     price: '$425.000',
-    image: asset('/images/romantico PM.jpeg'),
+    image: asset('/images/romantico.webp'),
     gallery: [
       asset('/images/pareja.webp'),
       asset('/images/mujer.webp'),
@@ -79,9 +74,6 @@ export const plansData: Plan[] = [
       'Fogata privada con chocolate y masmelos',
       'Botella de vino de cortesía',
     ],
-    whatsapp: '17869097263',
-    icsUrl:
-      'https://calendar.google.com/calendar/ical/f7bca012556dacd7e1f85534a4bba15936336fd83fa892f62d82c54a7e76848c%40group.calendar.google.com/private-48ed2bac3f163a582a97610d8dc3e1ae/basic.ics',
   },
   {
     slug: 'plan-laguna-encantada',
@@ -91,6 +83,7 @@ export const plansData: Plan[] = [
     image: asset('/images/paisaje.webp'),
     gallery: [
       asset('/images/paisaje.webp'),
+      asset('/images/experiencias/laguna.webp'),
       asset('/images/exterior.webp'),
       asset('/images/cabaña.webp'),
       asset('/images/espejo.webp'),
@@ -102,15 +95,14 @@ export const plansData: Plan[] = [
       'Despierta con la vista más privilegiada del glamping, donde el espejo de agua de la laguna refleja la paz que vienes a buscar.',
     accommodationSummary:
       'El alojamiento cuenta con una cabaña exclusiva frente a la laguna, balcón privado, ventanales de piso a techo y acceso directo a los senderos de agua.',
-    features: ['wifi', 'Laguna', 'desayuno', 'almuerzo', 'cena', 'fogata'],
+    features: ['wifi', 'Laguna', 'desayuno', 'almuerzo', 'fogata'],
     includes: [
       'Ubicación privilegiada frente a la laguna',
       'Recorrido guiado por el páramo',
-      'Pensión completa (Desayuno, Almuerzo y Cena)',
+      'Desayuno típico y almuerzo a la carta',
       'Fogata nocturna frente al agua',
       'Servicio de guía bilingüe opcional',
     ],
-    whatsapp: '17869097263',
   },
   {
     slug: 'plan-paramos',
@@ -126,55 +118,54 @@ export const plansData: Plan[] = [
     ],
     description: 'Disfruta un día de descanso en nuestra cabaña con una vista hermosa.',
     details:
-      'Un merecido descanso de la rutina, una pasadía con desayuno de inluido, almuerzo, fogata y masmelos, son de lunes a jueves de 8 am a 6pm',
+      'Un merecido descanso de la rutina: pasadía con uso del glamping, almuerzo, fogata, chocolates y masmelos. Disponible de lunes a jueves, de 8 am a 6 pm. Valor por pareja.',
     includesDescription:
       'La opción ideal para aventureros y amantes del trekking que buscan un refugio acogedor tras explorar los senderos de Santurbán.',
     accommodationSummary:
       'Incluye una habitación funcional y cálida con vista a la montaña, zona de hamacas para el descanso y cercanía a los principales senderos ecológicos.',
-    features: ['wifi', 'desayuno', 'fogata'],
+    features: ['wifi', 'almuerzo', 'fogata', 'chocolates'],
     includes: [
       'Cabaña con vista panorámica',
-      'Desayuno tradicional incluido',
-      'Fogata privada bajo las estrellas',
+      'Almuerzo incluido',
+      'Fogata privada, chocolates y masmelos',
       'Acceso a senderos privados',
       'Zona de relajación y hamacas',
     ],
-    whatsapp: '17869097263',
   },
   {
     slug: 'plan-noche-de-pareja',
     category: 'glamping',
     title: 'Plan Noche de Pareja',
     price: '$395.000',
-    image: asset('/images/pareja.jpeg'),
+    image: asset('/images/pareja-plan.webp'),
     gallery: [
-      asset('/images/pareja.jpeg'),
-      asset('/images/niño.webp'),
+      asset('/images/pareja-plan.webp'),
+      asset('/images/entre-nubes/entre-nubes-4.webp'),
       asset('/images/cama.webp'),
       asset('/images/paisaje.webp'),
     ],
     description: 'Disfruta una velada romántica con la persona que amas.',
     details:
-      'La escapada perfecta para compartir en pareja. Sorprende a tu ser amado con una velada inolvidable que incluye una botella de vino seleccionada y una fogata privada. Déjate maravillar por la exclusividad de nuestras cabañas de lujo y el impresionante paisaje. Incluye desayuno.',
+      'La escapada perfecta para compartir en pareja. Sorprende a tu ser amado con una velada inolvidable que incluye cena, una botella de vino seleccionada y una fogata privada. Déjate maravillar por la exclusividad de nuestras cabañas de lujo y el impresionante paisaje. Incluye desayuno.',
     includesDescription:
       'Exclusividad y lujo se fusionan en este plan diseñado para quienes desean lo mejor de la gastronomía y el confort en las alturas.',
     accommodationSummary:
       'Alojamiento premium en cabaña de lujo con mini-bar, cava de vinos, tina de hidromasaje (según disponibilidad) y servicio a la habitación personalizado.',
-    features: ['wifi', 'desayuno', 'vino', 'Fogata'],
+    features: ['wifi', 'desayuno', 'cena', 'vino', 'Fogata'],
     includes: [
       'Noche en cabaña de lujo',
+      'Cena para dos',
       'Botella de vino seleccionada',
       'Fogata especial para parejas',
       'Desayuno buffet al día siguiente',
     ],
-    whatsapp: '17869097263',
   },
   {
     slug: 'Habitación-Frailejon',
     category: 'hostal',
     title: 'Habitación Frailejon',
     price: '$215.000 (2 personas)',
-    image: asset('/images/hostal.jpeg'),
+    image: asset('/images/hostal-plan.webp'),
     gallery: [asset('/images/hostaluno.webp')],
     video: asset('/images/Videos/hostal.mp4'),
     description:
@@ -183,7 +174,6 @@ export const plansData: Plan[] = [
       'Disfruta de la privacidad de una habitación propia dentro de nuestro ambiente de hostal. La combinación perfecta entre economía y tranquilidad, Cómoda habitación ideal para descansar y disfrutar de la tranquilidad de Santurbán, con dos camas semidobles, entrada exterior, parqueadero privado, baño privado con agua caliente, calefactor, Smart TV, WiFi y sofá cama. Puedes hacer uso de zonas sociales, salón familiar super grande con chimenea, juegos de mesa, bicicleta, senderos y mucho más.',
     features: ['wifi', 'cama doble', 'baño privado', 'TV', 'calefactor'],
     includes: ['cama en habitación', 'Desayuno básico', 'Acceso a cocina compartida'],
-    whatsapp: '17869097263',
     pricingTable: [
       { guests: '2 personas', price: '$215.000' },
       { guests: '4 personas', price: '$285.000' },
@@ -207,14 +197,13 @@ export const plansData: Plan[] = [
       'Cabaña con hermosa vista a la montaña y clima espectacular, perfecta para una noche mágica bajo las estrellas.',
     features: ['wifi', 'vista a la montaña'],
     includes: ['Cabaña privada', 'Acceso a zona de fogata'],
-    whatsapp: '17869097263',
   },
   {
     slug: 'Habitación-vibra-Santurban',
     category: 'hostal',
     title: 'Habitación vibra Santurban',
     price: '$195.000 (2 personas)',
-    image: asset('/images/vibra.png'),
+    image: asset('/images/vibra-habitacion.webp'),
     gallery: [asset('/images/hostaldos.webp')],
     video: asset('/images/Videos/sala.mp4'),
     description:
@@ -223,7 +212,6 @@ export const plansData: Plan[] = [
       'Una habitación acogedora y cómoda con dos camas semidobles, baño privado con agua caliente y WiFi para una estadía tranquila y agradable. Puedes hacer uso de zonas sociales, salón familiar super grande con chimenea, juegos de mesa, bicicleta, senderos y mucho más.',
     features: ['wifi', 'camas', 'baño privado'],
     includes: ['Habitación privada', 'Baño compartido con agua caliente', 'Desayuno incluido'],
-    whatsapp: '17869097263',
     pricingTable: [
       { guests: '2 personas', price: '$195.000' },
       { guests: '4 personas', price: '$245.000' },

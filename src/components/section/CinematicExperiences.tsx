@@ -1,96 +1,161 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
+import { animate } from 'motion';
 import { asset } from '../../utils/assets';
 
+/**
+ * Asymmetric grid of looping video cards. A video plays only while it is mostly in view
+ * (and never under prefers-reduced-motion), so only the visible ones decode.
+ * Titles describe what each video shows (checked frame by frame).
+ */
 const experiences = [
   {
-    id: '01',
-    video: asset('/images/Videos/videouno.mp4'),
+    id: 'paramo',
+    title: 'El páramo desde las alturas',
+    video: '/images/Videos/videouno.mp4',
+    layout: 'md:col-span-4',
   },
   {
-    id: '02',
-    video: asset('/images/Videos/videodos.mp4'),
+    id: 'cabanas',
+    title: 'Las cabañas vistas desde el aire',
+    video: '/images/Videos/videodos.mp4',
+    layout: 'md:col-span-2',
   },
   {
-    id: '03',
-    video: asset('/images/Videos/videotres.mp4'),
+    id: 'hospedajes',
+    title: 'Hostal, camping, glamping y pasadías',
+    video: '/images/Videos/videotres.mp4',
+    layout: 'md:col-span-2',
   },
   {
-    id: '04',
-    video: asset('/images/Videos/videocuatro.mp4'),
-  },
-  {
-    id: '05',
-    video: asset('/images/Videos/videocinco.mp4'),
-  },
-  {
-    id: '06',
-    video: asset('/images/Videos/videosix.mp4'),
+    id: 'pareja',
+    title: 'Un fin de semana en pareja',
+    video: '/images/Videos/videocuatro.mp4',
+    layout: 'md:col-span-4',
   },
 ];
 
 export function CinematicExperiences() {
-  const [activeId, setActiveId] = useState(experiences[0].id);
-  const [isMuted, setIsMuted] = useState(true);
-  const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
+  const [soundOn, setSoundOn] = useState(false);
+  // Only the video under the pointer (or with keyboard focus) is audible, and only if sound is on.
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
 
+  // Play only videos that are mostly in view. On touch screens there is no hover, so the sound
+  // follows the video that is most visible instead.
   useEffect(() => {
-    Object.values(videoRefs.current).forEach((video) => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const touch = matchMedia('(hover: none)').matches;
+    const ratios = new Map<HTMLVideoElement, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target as HTMLVideoElement;
+          ratios.set(video, entry.intersectionRatio);
+          if (reduce) return;
+          if (entry.intersectionRatio >= 0.6) video.play().catch(() => {});
+          else video.pause();
+        });
+        if (!touch) return;
+        let best = -1;
+        let bestRatio = 0.6;
+        videoRefs.current.forEach((video, index) => {
+          const ratio = video ? (ratios.get(video) ?? 0) : 0;
+          if (ratio >= bestRatio) {
+            bestRatio = ratio;
+            best = index;
+          }
+        });
+        setActiveId(best >= 0 ? experiences[best].id : null);
+      },
+      { threshold: [0, 0.25, 0.5, 0.6, 0.75, 1] }
+    );
+    videoRefs.current.forEach((video) => video && observer.observe(video));
+    return () => observer.disconnect();
+  }, []);
+
+  // Crossfade: the active video fades in while the previous one fades out.
+  useEffect(() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fades: Array<{ stop: () => void }> = [];
+    videoRefs.current.forEach((video, index) => {
       if (!video) return;
-      if (video.dataset.id === activeId) {
-        video.play().catch(() => {});
-      } else {
-        video.pause();
+      if (!soundOn) {
+        video.muted = true;
+        return;
       }
+      // Unmute from silence so a video that is not active never blips on.
+      if (video.muted) video.volume = 0;
+      video.muted = false;
+      const target = activeId === experiences[index].id ? 1 : 0;
+      fades.push(
+        animate(video.volume, target, {
+          duration: reduce ? 0 : 0.5,
+          ease: 'easeInOut',
+          onUpdate: (value) => {
+            video.volume = Math.min(1, Math.max(0, value));
+          },
+        })
+      );
     });
-  }, [activeId]);
+    return () => fades.forEach((fade) => fade.stop());
+  }, [soundOn, activeId]);
 
   return (
-    <section className="bg-background relative flex h-[90vh] min-h-[750px] w-full flex-col overflow-hidden pt-24 pb-0 md:flex-row">
-      {/* Volume Toggle */}
-      <button
-        onClick={() => setIsMuted(!isMuted)}
-        className="absolute top-32 right-8 z-50 rounded-full bg-black/40 p-3 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-black/60"
-        aria-label={isMuted ? 'Activar sonido' : 'Silenciar'}
-      >
-        {isMuted ? <VolumeX size={24} /> : <Volume2 size={24} />}
-      </button>
+    <div data-reveal-group>
+      <div className="mb-6 flex justify-end" data-reveal>
+        <button
+          type="button"
+          onClick={() => setSoundOn((value) => !value)}
+          aria-pressed={soundOn}
+          className="bg-card text-foreground hover:bg-border focus-visible:outline-ring inline-flex h-11 items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {!soundOn ? (
+            <VolumeX size={20} aria-hidden="true" />
+          ) : (
+            <Volume2 size={20} aria-hidden="true" />
+          )}
+          {!soundOn ? 'Activar sonido' : 'Silenciar'}
+        </button>
+      </div>
 
-      {experiences.map((exp) => {
-        const isActive = activeId === exp.id;
-
-        return (
-          <div
+      <ul className="grid gap-4 md:grid-cols-6 md:gap-6">
+        {experiences.map((exp, index) => (
+          <li
             key={exp.id}
+            data-reveal
+            tabIndex={0}
             onMouseEnter={() => setActiveId(exp.id)}
-            onClick={() => setActiveId(exp.id)}
-            className={`group relative flex h-full cursor-pointer flex-col justify-end overflow-hidden border-r border-white/5 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] ${
-              isActive ? 'flex-[4] md:flex-[5]' : 'flex-1 md:flex-[1]'
-            }`}
+            onMouseLeave={() => setActiveId(null)}
+            onFocus={() => setActiveId(exp.id)}
+            onBlur={() => setActiveId(null)}
+            onPointerDown={() => setActiveId(exp.id)}
+            className={`bg-secondary focus-visible:outline-ring relative aspect-[4/3] overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 md:aspect-auto md:h-96 ${exp.layout}`}
           >
-            {/* Background Video */}
-            <div className="absolute inset-0 h-full w-full">
-              <video
-                ref={(el) => (videoRefs.current[exp.id] = el)}
-                data-id={exp.id}
-                src={exp.video}
-                muted={isMuted}
-                loop
-                playsInline
-                className={`h-full w-full object-cover transition-transform duration-1000 ${
-                  isActive ? 'scale-105' : 'scale-100 opacity-60 grayscale-[30%]'
-                }`}
-              />
-              {/* Gradient Overlay (only for dimming inactive videos) */}
-              <div
-                className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
-                  isActive ? 'opacity-0' : 'bg-black/40 opacity-100'
-                }`}
-              ></div>
-            </div>
-          </div>
-        );
-      })}
-    </section>
+            <video
+              ref={(el) => {
+                videoRefs.current[index] = el;
+              }}
+              src={`${asset(exp.video)}#t=0.1`}
+              aria-label={exp.title}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              width={1280}
+              height={720}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="from-secondary/80 pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t to-transparent"
+            />
+            <h3 className="font-display absolute bottom-5 left-5 text-2xl font-semibold text-white">
+              {exp.title}
+            </h3>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

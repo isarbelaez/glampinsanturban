@@ -1,0 +1,35 @@
+---
+import type { Plan } from '../../data/plans';
+import LinkButton from '../ui/LinkButton.astro';
+import { getStartingPrice, hasCabinPricing } from '../../lib/pricing';
+import { whatsappUrl } from '../../lib/site';
+
+interface Props {
+  plan: Plan;
+}
+
+const { plan } = Astro.props;
+const perCabin = hasCabinPricing(plan.slug);
+const href = perCabin ? '#precios' : whatsappUrl(`Hola! Quiero reservar el plan ${plan.title}`);
+const external = perCabin ? {} : { target: '_blank', rel: 'noopener noreferrer' };
+---
+
+<div
+  class="bg-card border-border fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+>
+  <p class="leading-tight">
+    <span class="text-muted-foreground block text-xs">{perCabin ? 'Desde' : 'Precio'}</span>
+    <span class="font-display text-xl font-semibold">{getStartingPrice(plan)}</span>
+    <span class="text-muted-foreground text-xs">por noche</span>
+  </p>
+  <LinkButton href={href} {...external}>Reservar</LinkButton>
+</div>
+
+<style is:global>
+  /* Keep the floating WhatsApp button above the sticky bar on small screens. */
+  @media (max-width: 1023px) {
+    .whatsapp-fab {
+      bottom: 5.5rem;
+    }
+  }
+</style>

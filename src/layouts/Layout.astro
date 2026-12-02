@@ -1,5 +1,9 @@
 ---
 import '../styles/global.css';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { ogSlugForPath } from '../data/og';
+import { getSiteUrl, PRODUCTION_URL, WHATSAPP_PHONE } from '../lib/site';
+import { GLAMPING_COORDS } from '../lib/route';
 
 interface Props {
   title?: string;
@@ -8,14 +12,45 @@ interface Props {
   canonicalURL?: string;
 }
 
+// Production URL in builds, the local server in `astro dev`.
+const siteUrl = getSiteUrl(Astro);
+
 const {
   title = 'Glamping Santurbán',
   description = 'Escapa a la naturaleza con lujo y estilo. El glamping más exclusivo para desconectar y vivir experiencias inolvidables.',
-  image = '/images/principal.webp',
-  canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://siteisabella.vercel.app'),
+  // Every page gets its own share image, built from the page's photo and title (src/pages/og).
+  image = `/og/${ogSlugForPath(Astro.url.pathname)}.png`,
+  canonicalURL = new URL(Astro.url.pathname, siteUrl),
 } = Astro.props;
 
-const siteTitle = title === 'Glamping Santurbán' ? title : `${title} | Glamping Santurbán`;
+const [longitude, latitude] = GLAMPING_COORDS;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LodgingBusiness',
+  name: 'Glamping Santurbán',
+  description,
+  url: siteUrl.href,
+  image: new URL(image, siteUrl).href,
+  telephone: '+' + WHATSAPP_PHONE,
+  geo: { '@type': 'GeoCoordinates', latitude, longitude },
+  address: { '@type': 'PostalAddress', addressRegion: 'Santander', addressCountry: 'CO' },
+  hasMap: `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`,
+  sameAs: [
+    'https://www.facebook.com/profile.php?id=100063774896366',
+    'https://www.instagram.com/glampingsanturban/',
+  ],
+};
+
+// Escape characters that could close the <script> or break JS parsing; the JSON stays valid.
+const safeJsonLd = JSON.stringify(jsonLd).replace(
+  /[<>&\u2028\u2029]/g,
+  (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`
+);
+
+const siteTitle =
+  title === 'Glamping Santurbán'
+    ? 'Glamping Santurbán | Cabañas en el páramo, Santander'
+    : `${title} | Glamping Santurbán`;
 ---
 
 <!doctype html>
@@ -23,44 +58,71 @@ const siteTitle = title === 'Glamping Santurbán' ? title : `${title} | Glamping
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a1224" />
+    <meta name="color-scheme" content="light" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/images/logo.png" />
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&family=Bebas+Neue&display=swap"
-      rel="stylesheet"
-    />
-
     <!-- SEO -->
     <title>{siteTitle}</title>
     <meta name="description" content={description} />
+    {/* Staging and previews must never compete with production in search results. */}
+    {siteUrl.origin !== PRODUCTION_URL && <meta name="robots" content="noindex, nofollow" />}
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonicalURL} />
 
+    <!-- Local SEO: where the glamping is -->
+    <meta name="geo.region" content="CO-SAN" />
+    <meta name="geo.placename" content="Páramo de Santurbán, Santander, Colombia" />
+    <meta name="geo.position" content={`${latitude};${longitude}`} />
+    <meta name="ICBM" content={`${latitude}, ${longitude}`} />
+
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content="Glamping Santurbán" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={siteTitle} />
     <meta property="og:description" content={description} />
-    <meta
-      property="og:image"
-      content={new URL(image, Astro.site || 'https://siteisabella.vercel.app')}
-    />
+    <meta property="og:image" content={new URL(image, siteUrl)} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${title} | Glamping Santurbán`} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={siteTitle} />
+    <meta name="twitter:image:alt" content={`${title} | Glamping Santurbán`} />
     <meta name="twitter:description" content={description} />
-    <meta
-      name="twitter:image"
-      content={new URL(image, Astro.site || 'https://siteisabella.vercel.app')}
-    />
+    <meta name="twitter:image" content={new URL(image, siteUrl)} />
+    <script type="application/ld+json" set:html={safeJsonLd} />
   </head>
-  <body class="bg-background text-foreground selection:bg-primary antialiased selection:text-white">
+  <body
+    class="bg-background text-foreground selection:bg-primary selection:text-primary-foreground antialiased"
+  >
+    <a
+      href="#main-content"
+      class="bg-primary text-primary-foreground sr-only z-[100] rounded-md px-5 py-3 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+    >
+      Saltar al contenido
+    </a>
     <slot />
+    <WhatsAppButton />
   </body>
 </html>
+
+<script>
+  // Stop autoplaying background videos when the user prefers reduced motion.
+  const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const sync = (reduce: boolean) => {
+    if (!reduce) return;
+    document.querySelectorAll<HTMLVideoElement>('video[autoplay]').forEach((video) => {
+      video.removeAttribute('autoplay');
+      video.pause();
+    });
+  };
+  sync(query.matches);
+  query.addEventListener('change', (event) => sync(event.matches));
+</script>

@@ -1,0 +1,15 @@
+---
+import Gallery from '../gallery/Gallery.astro';
+
+interface Props {
+  photos: string[];
+  altPrefix: string;
+}
+
+const { photos, altPrefix } = Astro.props;
+---
+
+<Gallery
+  label={`Fotos de ${altPrefix}`}
+  images={photos.map((src, i) => ({ src, alt: `${altPrefix}, foto ${i + 1}` }))}
+/>

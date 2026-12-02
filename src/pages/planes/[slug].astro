@@ -2,11 +2,13 @@
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
-import Services from '../../components/Services.astro';
-import Testimonials from '../../components/Testimonials.astro';
-import FeaturedPlans from '../../components/FeaturedPlans.astro';
+import PlanCard from '../../components/PlanCard.astro';
 import PlanDetails from '../../components/section/PlanDetails.astro';
+import PlanReserveBar from '../../components/plans/PlanReserveBar.astro';
+import Section from '../../components/layout/Section.astro';
+import SectionHeading from '../../components/ui/SectionHeading.astro';
 import { plansData } from '../../data/plans';
+import { getStartingPrice, hasCabinPricing } from '../../lib/pricing';
 
 export async function getStaticPaths() {
   return plansData.map((plan) => ({
@@ -16,22 +18,43 @@ export async function getStaticPaths() {
 }
 
 const { plan } = Astro.props;
+const others = plansData
+  .filter((p) => p.category === plan.category && p.slug !== plan.slug)
+  .slice(0, 3);
+const isHostal = plan.category === 'hostal';
 ---
 
-<Layout title={plan.title}>
+<Layout title={plan.title} description={plan.description}>
   <Navbar />
-  <main>
-    {/* 1. Detalles del plan */}
+  <main id="main-content" class="pb-20 lg:pb-0">
     <PlanDetails plan={plan} />
 
-    {/* 2. Carrusel con los demás planes (excluyendo el actual) */}
-    <FeaturedPlans excludeSlug={plan.slug} />
-
-    {/* 3. Servicios */}
-    <Services />
-
-    {/* 4. Testimonios */}
-    <Testimonials />
+    <Section className="border-border border-t">
+      <div data-reveal-group>
+        <div data-reveal>
+          <SectionHeading
+            title={isHostal ? 'Otras habitaciones del hostal' : 'Otros planes'}
+            intro={isHostal
+              ? 'Habitaciones privadas con acceso a las zonas sociales de la finca.'
+              : 'Cada plan se reserva en cualquiera de nuestras cabañas.'}
+          />
+        </div>
+        <ul class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {
+            others.map((p) => (
+              <li data-reveal>
+                <PlanCard {...p} price={getStartingPrice(p)} priceFrom={hasCabinPricing(p.slug)} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Section>
   </main>
+  <PlanReserveBar plan={plan} />
   <Footer />
 </Layout>
+
+<script>
+  import '../../scripts/reveal';
+</script>

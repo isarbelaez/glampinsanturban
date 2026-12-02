@@ -1,0 +1,150 @@
+---
+import { getImageSize } from '../../utils/imageSize';
+
+interface Props {
+  images: string[];
+  alt: string;
+  /** view-transition-name for the first photo (shared with the destination page). */
+  transitionName?: string;
+  aspect?: string;
+}
+
+const { images, alt, transitionName, aspect = 'aspect-[4/3]' } = Astro.props;
+const slides = images.slice(0, 5);
+// The lightbox browses every photo; the carousel itself only loads the first few.
+const extras = images.slice(5);
+const multi = slides.length > 1;
+const photoAlt = (i: number) => (images.length > 1 ? `${alt}, foto ${i + 1}` : alt);
+---
+
+{/* data-gallery: tapping a photo opens the shared lightbox (components/gallery/gallery.ts). */}
+<div data-stay-carousel data-gallery class="relative">
+  <div
+    data-viewport
+    tabindex={multi ? 0 : undefined}
+    role={multi ? 'group' : undefined}
+    aria-roledescription={multi ? 'carrusel' : undefined}
+    aria-label={multi ? `Fotos de ${alt}` : undefined}
+    class="focus-visible:outline-ring overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2"
+  >
+    <div class="flex touch-pan-y">
+      {
+        slides.map((src, i) => (
+          <div
+            class={`bg-muted min-w-0 flex-[0_0_100%] ${aspect}`}
+            role={multi ? 'group' : undefined}
+            aria-roledescription={multi ? 'foto' : undefined}
+            aria-label={multi ? `${i + 1} de ${slides.length}` : undefined}
+          >
+            {/* Only the first photo loads up front; the rest wait for the first sign of interest. */}
+            <a
+              href={src}
+              data-pswp-width={getImageSize(src).width}
+              data-pswp-height={getImageSize(src).height}
+              aria-label={`Ampliar: ${photoAlt(i)}`}
+              class="focus-visible:outline-ring block h-full w-full cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+              <img
+                src={i === 0 ? src : undefined}
+                data-src={i === 0 ? undefined : src}
+                alt={photoAlt(i)}
+                width="800"
+                height="600"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                style={
+                  i === 0 && transitionName ? `view-transition-name: ${transitionName}` : undefined
+                }
+                class="h-full w-full object-cover"
+              />
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    extras.map((src, i) => (
+      <a
+        href={src}
+        data-pswp-width={getImageSize(src).width}
+        data-pswp-height={getImageSize(src).height}
+        hidden
+      >
+        <img src={src} alt={photoAlt(slides.length + i)} loading="lazy" />
+      </a>
+    ))
+  }
+
+  {
+    multi && (
+      <div class="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
+        <div class="pointer-events-auto flex items-center rounded-full bg-black/35 px-1 backdrop-blur-sm">
+          {slides.map((_, i) => (
+            <button
+              type="button"
+              data-dot={i}
+              aria-label={`Ver foto ${i + 1} de ${slides.length}`}
+              aria-current={i === 0 ? 'true' : undefined}
+              class="group/dot focus-visible:outline-ring flex size-6 items-center justify-center rounded-full focus-visible:outline-2"
+            >
+              <span class="block size-1.5 rounded-full bg-white/55 transition-[transform,background-color] duration-200 group-aria-[current=true]/dot:scale-125 group-aria-[current=true]/dot:bg-white motion-reduce:transition-none" />
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  import EmblaCarousel from 'embla-carousel';
+  import '../gallery/gallery';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function init(root: HTMLElement) {
+    if (root.dataset.ready) return;
+    const viewport = root.querySelector<HTMLElement>('[data-viewport]');
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dot]'));
+    if (!viewport || dots.length < 2) return;
+    root.dataset.ready = 'true';
+
+    // Hover, touch, focus or a dot click means the visitor may browse: load the hidden photos then.
+    const loadAll = () =>
+      root.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => {
+        img.src = img.dataset.src!;
+        img.removeAttribute('data-src');
+      });
+    for (const type of ['pointerenter', 'pointerdown', 'focusin']) {
+      root.addEventListener(type, loadAll, { once: true, passive: true });
+    }
+
+    const embla = EmblaCarousel(viewport, { loop: false, duration: reduced.matches ? 0 : 25 });
+    const sync = () => {
+      const current = embla.selectedScrollSnap();
+      dots.forEach((dot, i) => {
+        if (i === current) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+    embla.on('select', sync);
+    dots.forEach((dot, i) =>
+      dot.addEventListener('click', () => embla.scrollTo(i, reduced.matches))
+    );
+    viewport.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        embla.scrollNext(reduced.matches);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        embla.scrollPrev(reduced.matches);
+      }
+    });
+    sync();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-stay-carousel]').forEach(init);
+</script>

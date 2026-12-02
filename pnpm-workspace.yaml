@@ -1,0 +1,7 @@
+allowBuilds:
+  # Native binaries the site needs at build time.
+  esbuild: true
+  sharp: true
+  # Test-only mocking library; its install script is not needed.
+  msw: false
+verifyDepsBeforeRun: false

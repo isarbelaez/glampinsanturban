@@ -6,18 +6,33 @@ interface BookingFormFieldProps {
   error?: string;
   children: React.ReactNode;
   className?: string;
+  /** Id of the control this label describes (also used to build the error id). */
+  htmlFor?: string;
 }
 
-export function BookingFormField({ label, error, children, className }: BookingFormFieldProps) {
+export function BookingFormField({
+  label,
+  error,
+  children,
+  className,
+  htmlFor,
+}: BookingFormFieldProps) {
   return (
     <div className={cn('space-y-2', className)}>
-      <label className="text-foreground/80 text-sm font-medium tracking-wide">{label}</label>
+      <label htmlFor={htmlFor} className="text-foreground block text-sm font-medium">
+        {label}
+      </label>
       <div className="relative">{children}</div>
-      {error && (
-        <p className="animate-in fade-in slide-in-from-top-1 mt-1 text-xs text-red-500 duration-200">
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={htmlFor ? `${htmlFor}-error` : undefined}>{error}</FieldError>}
     </div>
+  );
+}
+
+export function FieldError({ id, children }: { id?: string; children: React.ReactNode }) {
+  return (
+    <p id={id} role="alert" className="text-destructive text-sm">
+      <span className="font-semibold">Error: </span>
+      {children}
+    </p>
   );
 }

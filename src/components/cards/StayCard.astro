@@ -1,0 +1,99 @@
+---
+import StayCarousel from './StayCarousel.astro';
+import NewBadge from '../ui/NewBadge.astro';
+import FactChips from '../ui/FactChips.astro';
+import { cn } from '@/lib/utils';
+
+interface Props {
+  images: string[];
+  /** Photo alt text (first photo). */
+  alt: string;
+  title: string;
+  subtitle?: string;
+  /** Key facts shown as icon chips (feature keys or labels). */
+  facts?: string[];
+  price: string;
+  /** Small prefix over the price, e.g. "Desde". */
+  priceLabel?: string;
+  unit?: string;
+  /** Secondary muted line under the price. */
+  priceNote?: string;
+  /** Reassurance line in success color. */
+  reassurance?: string;
+  href: string;
+  cta?: string;
+  ctaLabel?: string;
+  transitionName?: string;
+  /** Show the small "Nueva" badge next to the title. */
+  isNew?: boolean;
+  aspect?: string;
+  class?: string;
+}
+
+const {
+  images,
+  alt,
+  title,
+  subtitle,
+  facts,
+  price,
+  priceLabel,
+  unit = 'por noche',
+  priceNote,
+  reassurance,
+  href,
+  cta = 'Ver detalles',
+  ctaLabel,
+  transitionName,
+  isNew,
+  aspect,
+  class: className,
+} = Astro.props;
+// The photo runs edge to edge: the card's corners round its top, its bottom stays square.
+---
+
+<article
+  class={cn(
+    'bg-card text-card-foreground @container flex h-full flex-col gap-5 overflow-hidden rounded-lg shadow-md',
+    className
+  )}
+>
+  <StayCarousel images={images} alt={alt} transitionName={transitionName} aspect={aspect} />
+
+  <div class="flex flex-1 flex-col gap-4 px-5 pb-5 md:px-6 md:pb-6">
+    <div>
+      <h3 class="font-display text-2xl font-semibold tracking-tight text-balance">
+        {title}
+        {isNew && <NewBadge class="ml-2" />}
+      </h3>
+      {
+        subtitle && (
+          <p class="text-muted-foreground mt-1 line-clamp-2 text-base leading-snug">{subtitle}</p>
+        )
+      }
+    </div>
+
+    {facts && facts.length > 0 && <FactChips items={facts} size="sm" max={3} />}
+
+    <div
+      class="mt-auto flex flex-col gap-4 @min-[340px]:flex-row @min-[340px]:items-end @min-[340px]:justify-between"
+    >
+      <div class="leading-tight">
+        {priceLabel && <p class="text-muted-foreground text-sm">{priceLabel}</p>}
+        <p class="flex flex-wrap items-baseline gap-x-1.5">
+          <span class="font-display text-3xl font-semibold tabular-nums">{price}</span>
+          <span class="text-muted-foreground text-sm">{unit}</span>
+        </p>
+        {priceNote && <p class="text-muted-foreground mt-1 text-sm">{priceNote}</p>}
+        {reassurance && <p class="text-success mt-1 text-sm font-medium">{reassurance}</p>}
+      </div>
+      <a
+        href={href}
+        aria-label={ctaLabel}
+        class="bg-secondary text-secondary-foreground hover:bg-secondary/85 focus-visible:outline-ring inline-flex h-11 w-full shrink-0 items-center justify-center rounded-md px-6 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 @min-[340px]:w-auto"
+      >
+        {cta}
+      </a>
+    </div>
+  </div>
+</article>

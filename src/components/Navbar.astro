@@ -1,34 +1,47 @@
 ---
 import Logo from './Logo.astro';
-import pkg from 'lucide-react';
-const { Calendar } = pkg;
+import LinkButton from './ui/LinkButton.astro';
 
+interface Props {
+  /** Transparent over a full-bleed hero, solid once the page scrolls. Inner pages stay solid. */
+  overHero?: boolean;
+}
+
+const { overHero = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+// Stays first (where to sleep), then what to do, then practical info. The logo links home.
 const navLinks = [
-  { name: 'Inicio', href: import.meta.env.BASE_URL },
-  { name: 'Experiencias', href: `${import.meta.env.BASE_URL}experiencias/` },
-  { name: 'Cabañas', href: `${import.meta.env.BASE_URL}#cabanas` },
-  { name: 'Planes', href: `${import.meta.env.BASE_URL}#planes` },
-  { name: 'Ubicación', href: `${import.meta.env.BASE_URL}#como-llegar` },
-  { name: 'Nosotros', href: `${import.meta.env.BASE_URL}nosotros/` },
+  { name: 'Cabañas', href: `${base}#cabanas` },
+  { name: 'Hostal', href: `${base}#hostal` },
+  { name: 'Planes', href: `${base}#planes` },
+  { name: 'Experiencias', href: `${base}experiencias/` },
+  { name: 'Ubicación', href: `${base}#como-llegar` },
+  { name: 'Nosotros', href: `${base}nosotros/` },
 ];
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) => !href.includes('#') && currentPath.startsWith(href);
 ---
 
+{/* Sentinel: when it leaves the viewport the bar turns solid (no scroll listener). */}
+{overHero && <div id="nav-sentinel" aria-hidden="true" class="absolute top-0 h-24 w-px"></div>}
+
 <header
-  class="bg-secondary/80 fixed top-0 right-0 left-0 z-50 backdrop-blur-lg transition-all duration-500"
   id="main-header"
+  data-solid={overHero ? 'false' : 'true'}
+  class="group/nav fixed inset-x-0 top-0 z-50 text-white transition-[background-color,color,box-shadow] duration-300 data-[solid=true]:bg-background/92 data-[solid=true]:text-foreground data-[solid=true]:shadow-[0_1px_0_var(--border)] data-[solid=true]:backdrop-blur-md"
 >
-  <div class="container mx-auto px-4 md:px-6">
-    <div class="flex h-24 items-center justify-between">
-      <!-- Logo -->
-      <Logo className="header-logo text-white" />
+  <div class="container mx-auto px-5 md:px-8">
+    <div class="flex h-[72px] items-center justify-between gap-6">
+      <Logo className="shrink-0" />
 
-      <!-- Navigation (Centered) -->
-      <nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 lg:flex xl:gap-8">
+      <nav aria-label="Principal" class="hidden items-center gap-7 lg:flex">
         {
           navLinks.map((link) => (
             <a
               href={link.href}
-              class="nav-link text-xs font-bold tracking-[0.15em] text-white uppercase transition-all hover:scale-110"
+              aria-current={isCurrent(link.href) ? 'page' : undefined}
+              class="rounded-sm py-2 text-sm font-medium underline-offset-8 opacity-90 aria-[current=page]:underline aria-[current=page]:opacity-100 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
             >
               {link.name}
             </a>
@@ -36,116 +49,114 @@ const navLinks = [
         }
       </nav>
 
-      <!-- CTA (Right) -->
-      <div class="flex items-center gap-2 md:gap-4">
-        <a
-          href={`${import.meta.env.BASE_URL}reservar/`}
-          class="bg-primary hover:bg-primary/90 shadow-primary/20 flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold tracking-widest text-white uppercase shadow-lg transition-all hover:scale-105 active:scale-95 md:px-6"
+      <div class="flex items-center gap-3">
+        <LinkButton href={`${base}reservar/`} class="hidden sm:inline-flex">Reservar</LinkButton>
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          class="group flex h-11 w-11 items-center justify-center rounded-md lg:hidden"
         >
-          <Calendar size={14} />
-          <span class="hidden sm:inline">Reservar ahora</span>
-        </a>
-        <!-- Mobile Menu Toggle -->
-        <button id="mobile-menu-toggle" class="group p-2 text-white lg:hidden">
-          <div class="relative flex h-5 w-6 flex-col justify-between">
+          <span class="relative flex h-4 w-6 flex-col justify-between" aria-hidden="true">
             <span
-              class="h-0.5 w-full origin-left bg-current transition-all duration-300 group-[.is-active]:translate-x-1 group-[.is-active]:rotate-45"
+              class="h-0.5 w-full origin-left bg-current transition-transform duration-300 group-[.is-active]:translate-x-0.5 group-[.is-active]:rotate-45"
             ></span>
             <span
-              class="h-0.5 w-full bg-current transition-all duration-300 group-[.is-active]:opacity-0"
+              class="h-0.5 w-full bg-current transition-opacity duration-200 group-[.is-active]:opacity-0"
             ></span>
             <span
-              class="h-0.5 w-full origin-left bg-current transition-all duration-300 group-[.is-active]:translate-x-1 group-[.is-active]:-rotate-45"
+              class="h-0.5 w-full origin-left bg-current transition-transform duration-300 group-[.is-active]:translate-x-0.5 group-[.is-active]:-rotate-45"
             ></span>
-          </div>
+          </span>
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile Menu Overlay (Dark Backdrop) -->
-  <div
-    id="mobile-menu-overlay"
-    class="pointer-events-none fixed inset-0 z-30 bg-black/50 opacity-0 transition-opacity duration-500 lg:hidden"
-  >
-  </div>
-
-  <!-- Mobile Menu Side Drawer -->
-  <div
-    id="mobile-menu"
-    class="bg-secondary fixed top-0 right-0 bottom-0 z-40 w-[65%] translate-x-full shadow-2xl transition-transform duration-500 ease-in-out lg:hidden"
-  >
-    <div class="flex h-full flex-col px-8 pt-32">
-      <nav class="flex flex-col gap-6">
-        {
-          navLinks.map((link) => (
-            <a
-              href={link.href}
-              class="mobile-nav-link hover:text-primary font-serif text-2xl font-bold tracking-widest text-white uppercase transition-colors"
-            >
-              {link.name}
-            </a>
-          ))
-        }
-      </nav>
-
-      <div class="mt-auto pb-12">
-        <a
-          href={`${import.meta.env.BASE_URL}reservar/`}
-          class="mobile-nav-link bg-primary flex w-full items-center justify-center gap-3 rounded-full py-4 text-sm font-bold tracking-widest text-white uppercase"
-        >
-          <Calendar size={18} />
-          <span>Reservar ahora</span>
-        </a>
       </div>
     </div>
   </div>
 </header>
 
+{/* Outside the header: its backdrop-filter would become the containing block of fixed children. */}
+<div
+  id="mobile-layer"
+  class="pointer-events-none fixed inset-0 z-45 overflow-hidden lg:hidden"
+>
+  <div
+    id="mobile-menu-overlay"
+    class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300"
+  >
+  </div>
+
+  <div
+    id="mobile-menu"
+    inert
+    class="bg-secondary text-secondary-foreground absolute top-0 right-0 bottom-0 w-[min(88vw,360px)] translate-x-full transition-transform duration-300 ease-out"
+  >
+    <div class="flex h-full flex-col px-7 pt-28 pb-10">
+      <nav aria-label="Móvil" class="flex flex-col">
+        {
+          navLinks.map((link) => (
+            <a
+              href={link.href}
+              aria-current={isCurrent(link.href) ? 'page' : undefined}
+              class="mobile-nav-link font-display hover:text-primary aria-[current=page]:text-primary border-b border-white/10 py-4 text-2xl font-medium transition-colors"
+            >
+              {link.name}
+            </a>
+          ))
+        }
+      </nav>
+      <LinkButton href={`${base}reservar/`} size="lg" class="mobile-nav-link mt-auto w-full">
+        Reservar
+      </LinkButton>
+    </div>
+  </div>
+</div>
+
 <script>
   const header = document.getElementById('main-header');
+  const sentinel = document.getElementById('nav-sentinel');
   const toggle = document.getElementById('mobile-menu-toggle');
   const menu = document.getElementById('mobile-menu');
   const overlay = document.getElementById('mobile-menu-overlay');
-  const links = document.querySelectorAll('.mobile-nav-link');
+  const layer = document.getElementById('mobile-layer');
+  let pastHero = false;
+  let menuOpen = false;
 
-  // Sticky Header
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-      header?.classList.add('bg-secondary/95', 'backdrop-blur-xl', 'h-20', 'shadow-2xl');
-      header?.classList.remove('h-24');
-    } else {
-      header?.classList.remove('bg-secondary/95', 'backdrop-blur-xl', 'h-20', 'shadow-2xl');
-      header?.classList.add('h-24');
+  // Transparent over the hero, solid after it. IntersectionObserver instead of a scroll listener.
+  if (header && sentinel) {
+    new IntersectionObserver(
+      ([entry]) => {
+        pastHero = !entry.isIntersecting;
+        if (!menuOpen) header.dataset.solid = String(pastHero);
+      },
+      { threshold: 0 }
+    ).observe(sentinel);
+  }
+
+  const setOpen = (open: boolean) => {
+    // A transparent bar over the open panel leaves the logo and close icon floating: keep it solid while open.
+    menuOpen = open;
+    if (header) header.dataset.solid = String(open || pastHero || !sentinel);
+    toggle?.classList.toggle('is-active', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    menu?.toggleAttribute('inert', !open);
+    menu?.classList.toggle('translate-x-full', !open);
+    overlay?.classList.toggle('opacity-0', !open);
+    layer?.classList.toggle('pointer-events-none', !open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+
+  toggle?.addEventListener('click', () => setOpen(!toggle.classList.contains('is-active')));
+  overlay?.addEventListener('click', () => setOpen(false));
+  document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle?.classList.contains('is-active')) {
+      setOpen(false);
+      toggle.focus();
     }
-  });
-
-  const closeMenu = () => {
-    toggle?.classList.remove('is-active');
-    menu?.classList.add('translate-x-full');
-    overlay?.classList.add('opacity-0', 'pointer-events-none');
-    document.body.style.overflow = '';
-  };
-
-  const openMenu = () => {
-    toggle?.classList.add('is-active');
-    menu?.classList.remove('translate-x-full');
-    overlay?.classList.remove('opacity-0', 'pointer-events-none');
-    document.body.style.overflow = 'hidden';
-  };
-
-  // Toggle Menu
-  toggle?.addEventListener('click', () => {
-    const isActive = toggle.classList.contains('is-active');
-    if (isActive) closeMenu();
-    else openMenu();
-  });
-
-  // Close on overlay click
-  overlay?.addEventListener('click', closeMenu);
-
-  // Close menu on link click
-  links.forEach((link) => {
-    link.addEventListener('click', closeMenu);
   });
 </script>

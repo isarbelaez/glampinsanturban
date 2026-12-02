@@ -16,6 +16,8 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.env.*
+!.env.example
 
 # macOS-specific files
 .DS_Store
@@ -25,3 +27,10 @@ pnpm-debug.log*
 
 .playwright-cli
 .vercel
+
+# client requirements / scratch
+temp/
+
+# skill registry (local cache)
+.atl/.skill-registry.cache.json
+.atl/skill-registry.md
