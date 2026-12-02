@@ -8,20 +8,30 @@ import { asset } from '../../utils/assets';
 import { getImageSize } from '../../utils/imageSize';
 
 const base = import.meta.env.BASE_URL;
-// Sell the stay before the price: two moments guests remember from the farm.
+// Sell the stay before the price: moments guests remember from the farm.
 const moments = [
   {
     src: asset('/images/experiencias/ovejas.webp'),
     alt: 'Un niño abrigado le da de comer a las ovejas de la finca en el páramo',
     caption: 'Las ovejas de la finca',
-    // One big corner, mirrored between the two photos.
+    // One big corner on the first photo, mirrored on the last.
     shape: 'rounded-2xl rounded-tl-[4rem] md:rounded-tl-[7rem]',
+    aspect: 'aspect-[3/4]',
+  },
+  {
+    src: asset('/images/experiencias/familia-ovejas.webp'),
+    alt: 'Una familia da de comer a las ovejas junto al estanque de la finca',
+    caption: 'Tiempo en familia',
+    shape: 'mt-10 rounded-2xl md:mt-16',
+    aspect: 'aspect-[3/4]',
   },
   {
     src: asset('/images/fogata-noche.webp'),
     alt: 'Fogata encendida junto a las sillas colgantes bajo el cielo nocturno del páramo',
     caption: 'El fuego al caer la noche',
-    shape: 'mt-10 rounded-2xl rounded-br-[4rem] md:mt-16 md:rounded-br-[7rem]',
+    // Full width under the other two on phones, third column from md.
+    shape: 'col-span-2 rounded-2xl rounded-br-[4rem] md:col-span-1 md:rounded-br-[7rem]',
+    aspect: 'aspect-[4/3] md:aspect-[3/4]',
   },
 ].map((moment) => ({ ...moment, ...getImageSize(moment.src) }));
 ---
@@ -78,8 +88,8 @@ const moments = [
           fuego. Así se vive Santurbán.
         </p>
         {/* items-start: the offset second photo must not stretch the first one past its image. */}
-        {/* data-gallery: both photos open in one lightbox (components/gallery/gallery.ts). */}
-        <div data-gallery class="mt-8 grid grid-cols-2 items-start gap-4 md:gap-6">
+        {/* data-gallery: the photos open in one lightbox (components/gallery/gallery.ts). */}
+        <div data-gallery class="mt-8 grid grid-cols-2 items-start gap-4 md:grid-cols-3 md:gap-6">
           {
             moments.map((moment) => (
               <a
@@ -99,7 +109,10 @@ const moments = [
                   height={moment.height}
                   loading="lazy"
                   decoding="async"
-                  class="aspect-[3/4] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  class:list={[
+                    moment.aspect,
+                    'w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100',
+                  ]}
                 />
                 <span class="from-secondary/90 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-4 pt-12 pb-4 text-sm font-medium text-white md:px-5 md:pb-5">
                   {moment.caption}
