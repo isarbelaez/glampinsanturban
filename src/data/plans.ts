@@ -83,6 +83,7 @@ export const plansData: Plan[] = [
     image: asset('/images/paisaje.webp'),
     gallery: [
       asset('/images/paisaje.webp'),
+      asset('/images/experiencias/laguna.webp'),
       asset('/images/exterior.webp'),
       asset('/images/cabaña.webp'),
       asset('/images/espejo.webp'),
