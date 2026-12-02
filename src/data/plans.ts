@@ -139,7 +139,7 @@ export const plansData: Plan[] = [
     image: asset('/images/pareja.jpeg'),
     gallery: [
       asset('/images/pareja.jpeg'),
-      asset('/images/niño.webp'),
+      asset('/images/wa_22.jpg'),
       asset('/images/cama.webp'),
       asset('/images/paisaje.webp'),
     ],
