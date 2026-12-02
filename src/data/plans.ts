@@ -51,7 +51,7 @@ export const plansData: Plan[] = [
     category: 'glamping',
     title: 'Plan Romántico',
     price: '$425.000',
-    image: asset('/images/romantico PM.jpeg'),
+    image: asset('/images/romantico.webp'),
     gallery: [
       asset('/images/pareja.webp'),
       asset('/images/mujer.webp'),
@@ -136,10 +136,10 @@ export const plansData: Plan[] = [
     category: 'glamping',
     title: 'Plan Noche de Pareja',
     price: '$395.000',
-    image: asset('/images/pareja.jpeg'),
+    image: asset('/images/pareja-plan.webp'),
     gallery: [
-      asset('/images/pareja.jpeg'),
-      asset('/images/wa_22.jpg'),
+      asset('/images/pareja-plan.webp'),
+      asset('/images/entre-nubes/entre-nubes-4.webp'),
       asset('/images/cama.webp'),
       asset('/images/paisaje.webp'),
     ],
@@ -164,7 +164,7 @@ export const plansData: Plan[] = [
     category: 'hostal',
     title: 'Habitación Frailejon',
     price: '$215.000 (2 personas)',
-    image: asset('/images/hostal.jpeg'),
+    image: asset('/images/hostal-plan.webp'),
     gallery: [asset('/images/hostaluno.webp')],
     video: asset('/images/Videos/hostal.mp4'),
     description:
