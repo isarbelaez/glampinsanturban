@@ -22,11 +22,13 @@ export const cabins: Cabin[] = [
     description:
       'Nuestra primera cabaña, pensada para descansar en el páramo con calefacción, baño privado y una zona de estar con vista panorámica.',
     image: asset('/images/cabaña.webp'),
+    // Cover and living room first, then exteriors alternate with interiors so look-alikes never sit together.
     gallery: [
       asset('/images/cabaña.webp'),
       asset('/images/paisaje.webp'),
+      ...[5, 6, 7].map((n) => asset(`/images/entre-nubes/entre-nubes-${n}.webp`)),
       asset('/images/cama.webp'),
-      ...[1, 2, 3, 4].map((n) => asset(`/images/entre-nubes/entre-nubes-${n}.webp`)),
+      ...[8, 1, 9, 3, 2, 10, 4].map((n) => asset(`/images/entre-nubes/entre-nubes-${n}.webp`)),
     ],
     highlights: [
       'Calefacción',
